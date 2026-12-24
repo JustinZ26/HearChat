@@ -1,31 +1,44 @@
 # HearChat
 
-**HearChat** is a web-based messaging app designed with visually impaired users in mind, provided with voice activated commands and text-to-speech features. This app ensures users can navigate and communicate with ease even without relying on visuals
+**HearChat** is a web-based messaging app designed with visually impaired users in mind. Voice commands and text-to-speech let people navigate and chat without relying on visuals.
 
-## Tech Stack
+## Features
 
-**Frontend:** HTML, CSS, JS
+- **Hold to speak:** hold anywhere on the chat page for one second, then say a command such as "reply", "unread", "who", "navigate" or "message". See [all voice commands](docs/voice-commands.md).
+- **Keyboard access:** press Alt+V for a voice command and Escape to stop it. Tab reaches every chat control, and arrow keys move between messages.
+- **Spoken messages:** click a message bubble, or press Enter on it, to hear it. New replies are read aloud.
+- **Dictation:** use the microphone button to fill in a message by voice.
 
-**Backend:** Node.js, Express
+Contacts are simulated: they answer with canned replies, and calls are mock-ups.
 
-**Database:** MySQL
+## Tech stack
 
+HTML, CSS and JavaScript modules, Node.js with Express, and MySQL.
 
-## Current Features
+## Run it
 
-1. **Hold to voice command:** User can hold anywhere on the screen for 1 seconds, the app will run voice recognition command that will record the user's command. currently, the available commands are:
-  - **"reply"** — send a message.
-  - **"unread"** — announce the number of unread messages.
-  - **"who"** — identify the who is the other party.
-  - **"navigate"** — switch to a different chatroom.
-  - **"message"** — read the last X number of messages.
-  - **"test"** — purely to test the speech recognition model.
-    
-2. **TTS text bubble:** the text bubble in the chatroom can be clicked, when clicked the program will run a TTS that read out loud that message's content
+You need Node.js 22.9 or newer. Voice commands need a browser with speech recognition, such as Chrome.
 
+### Demo, no database
 
-## Future's Work
+```sh
+npm install
+npm run demo
+```
 
-1. **More command:** add more voice activated command to call or video call a person, check their user profile, and many more
-2. **Add TTS and ASR Model:** currently we still depend on the available web model which might not be available in all browser or devices, by implementing our own model we can make the app more stable and usable by all users and devices
-3. **Other media:** upgrade our app so it can support attachment like picture, video, voice message, and other files such as .pdf and .doc
+### Full app
+
+This also needs Docker.
+
+```sh
+npm install
+cp .env.example .env
+npm run db:up
+npm run dev
+```
+
+Both run at <http://localhost:3000>. If that port is taken, set `PORT` in `.env`.
+
+## Develop
+
+`npm run check` runs formatting, lint and tests. For the code layout see [AGENTS.md](AGENTS.md), and for the design see [docs/architecture.md](docs/architecture.md). Planned work is in the [backlog](docs/backlog.md).

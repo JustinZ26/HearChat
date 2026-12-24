@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HearChat</title>
+        <link rel="stylesheet" href="styles/main.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+        />
+    </head>
+    <body>
+        <div class="chat-container">
+            <!-- Sidebar -->
+            <nav class="sidebar" aria-label="Chats and profile">
+                <button
+                    class="action-btn chats-toggle"
+                    aria-label="Chats"
+                    aria-expanded="false"
+                    aria-controls="contacts"
+                >
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo">
+                    <h2>HearChat</h2>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">
+                        <img src="assets/icon-dummy.png" alt="User Avatar" />
+                    </div>
+                    <div class="status online"></div>
+                    <div class="user-info">
+                        <h3>Jhansen</h3>
+                        <p>Active Now</p>
+                    </div>
+                    <a href="settings.html" class="settings-btn" aria-label="Settings">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                </div>
+                <div class="contacts" id="contacts">
+                    <h3>Chats</h3>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search..." aria-label="Search chats" />
+                    </div>
+                    <ul class="contact-list" role="list">
+                        <!-- automatic rendering -->
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Chat Main Area -->
+            <main class="chat-main">
+                <div class="chat-header">
+                    <div class="chat-contact-info">
+                        <div class="contact-avatar">
+                            <img src="assets/icon-dummy.png" alt="Contact Avatar" />
+                            <span class="status online"></span>
+                        </div>
+                        <div class="contact-info">
+                            <h4 tabindex="-1">Erlangga</h4>
+                            <p>Online</p>
+                        </div>
+                    </div>
+                    <div class="chat-actions">
+                        <button
+                            class="action-btn"
+                            data-action="voice-command"
+                            aria-label="Voice command"
+                            aria-keyshortcuts="Alt+V"
+                            title="Voice command (Alt+V)"
+                        >
+                            <i class="fas fa-microphone-lines"></i>
+                        </button>
+                        <button class="action-btn" data-action="call" aria-label="Voice call">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                        <button class="action-btn" data-action="video-call" aria-label="Video call">
+                            <i class="fas fa-video"></i>
+                        </button>
+                        <button
+                            class="action-btn"
+                            data-action="contact-info"
+                            aria-label="Contact info"
+                        >
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                <p id="messages-hint" class="visually-hidden">
+                    Use the up and down arrow keys to move between messages, and Enter to hear one.
+                </p>
+                <ul class="chat-messages" role="list" aria-describedby="messages-hint">
+                    <!-- automatic rendering -->
+                </ul>
+                <div class="chat-input">
+                    <div class="input-actions">
+                        <button class="action-btn" data-action="attach" aria-label="Attach file">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <button class="action-btn" data-action="image" aria-label="Send image">
+                            <i class="fas fa-image"></i>
+                        </button>
+                    </div>
+                    <div class="message-input">
+                        <input type="text" placeholder="Type a message..." aria-label="Message" />
+                    </div>
+                    <div class="send-actions">
+                        <button
+                            class="action-btn"
+                            data-action="dictate"
+                            aria-label="Dictate message"
+                        >
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <button class="send-btn" data-action="send" aria-label="Send message">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+        <script type="module" src="js/pages/chat.js"></script>
+    </body>
+</html>

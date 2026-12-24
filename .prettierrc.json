@@ -1,0 +1,7 @@
+{
+    "tabWidth": 4,
+    "printWidth": 100,
+    "singleQuote": true,
+    "endOfLine": "lf",
+    "overrides": [{ "files": ["*.yml", "*.md"], "options": { "tabWidth": 2 } }]
+}

@@ -1,0 +1,181 @@
+/* Responsive Styles */
+@media screen and (max-width: 1200px) {
+    .chat-container {
+        width: 95%;
+        height: 90vh;
+    }
+}
+
+@media screen and (max-width: 992px) {
+    /* Tablet Layout */
+    .chat-container {
+        width: 95%;
+        height: 90vh;
+    }
+
+    .sidebar {
+        width: 280px;
+    }
+
+    .message-content {
+        max-width: 80%;
+    }
+
+    /* Settings container for tablet */
+    .settings-container,
+    .call-container,
+    .contact-info-container {
+        max-width: 95%;
+        height: 95vh;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    /* Mobile Layout */
+    body {
+        padding: 0;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .chat-container {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        flex-direction: column;
+        box-shadow: none;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: 80px;
+        flex-direction: row;
+        align-items: center;
+        padding: 0 20px;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .logo {
+        border: none;
+        padding: 0;
+    }
+
+    .user-profile {
+        border: none;
+        padding: 0;
+    }
+
+    .chats-toggle {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    .contacts {
+        display: none;
+    }
+
+    .chat-main {
+        height: calc(100vh - 80px);
+    }
+
+    .message-content {
+        max-width: 85%;
+    }
+
+    /* Show contacts when active */
+    .sidebar.show-contacts {
+        height: 100vh;
+        flex-shrink: 0;
+        flex-direction: column;
+        z-index: 10;
+    }
+
+    .sidebar.show-contacts .contacts {
+        display: block;
+        width: 100%;
+    }
+
+    /* Mobile layout for other pages */
+    .settings-container,
+    .call-container,
+    .contact-info-container {
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .video-call-container {
+        width: 100%;
+        height: 100vh;
+    }
+
+    .self-video {
+        width: 80px;
+        height: 120px;
+    }
+
+    .video-call-controls {
+        gap: 15px;
+    }
+
+    .video-call-btn {
+        width: 45px;
+        height: 45px;
+    }
+
+    .video-call-history {
+        width: 100%;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    /* Small Mobile Layout */
+    .user-profile {
+        max-width: 180px;
+        overflow: hidden;
+    }
+
+    .user-info h3 {
+        font-size: 14px;
+    }
+
+    .user-info p {
+        font-size: 12px;
+    }
+
+    .chat-header {
+        padding: 10px 15px;
+    }
+
+    .action-btn {
+        width: 35px;
+        height: 35px;
+    }
+
+    .action-btn i {
+        font-size: 16px;
+    }
+
+    .message-content {
+        max-width: 90%;
+    }
+
+    .quick-actions {
+        gap: 15px;
+    }
+
+    .call-controls {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .call-btn i {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+}

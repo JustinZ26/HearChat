@@ -1,0 +1,45 @@
+/* Global Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+    background-color: #f5f7fb;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Holding the screen starts a voice command, so it must not select text. */
+@media (pointer: coarse) {
+    body {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    input {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
+
+/* The white ring keeps the outline visible on blue backgrounds. */
+:focus-visible {
+    outline: 3px solid #1a3fa8;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
