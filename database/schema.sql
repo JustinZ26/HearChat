@@ -4,26 +4,27 @@ SET NAMES utf8mb4;
 
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
-    avatar VARCHAR(255) NOT NULL,
-    status VARCHAR(10) NOT NULL
+    username VARCHAR(20) COLLATE utf8mb4_0900_ai_ci NOT NULL UNIQUE, -- ignores case
+    created_at DATETIME(3) NOT NULL
 );
 
-CREATE TABLE contacts (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL UNIQUE, -- the API looks contacts up by name
-    avatar VARCHAR(255) NOT NULL,
-    status VARCHAR(10) NOT NULL,
-    last_message VARCHAR(255) NOT NULL DEFAULT '',
-    time VARCHAR(10) NOT NULL DEFAULT '',
-    unread INT NOT NULL DEFAULT 0
+CREATE TABLE sessions (
+    token_hash CHAR(64) PRIMARY KEY, -- SHA-256; the raw token is only in the cookie
+    user_id INT NOT NULL,
+    expires_at DATETIME(3) NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
+-- Unread counts and previews are calculated from this table, so they cannot drift.
 CREATE TABLE messages (
-    id INT PRIMARY KEY AUTO_INCREMENT, -- also gives the conversation order
-    contact_id INT NOT NULL,
-    sender ENUM('me', 'them') NOT NULL,
-    text TEXT NOT NULL,
-    time VARCHAR(10) NOT NULL,
-    FOREIGN KEY (contact_id) REFERENCES contacts (id)
+    id BIGINT PRIMARY KEY AUTO_INCREMENT, -- also gives the order
+    sender_id INT NOT NULL,
+    recipient_id INT NOT NULL,
+    text VARCHAR(2000) NOT NULL,
+    sent_at DATETIME(3) NOT NULL, -- UTC
+    read_at DATETIME(3) NULL,
+    FOREIGN KEY (sender_id) REFERENCES users (id),
+    FOREIGN KEY (recipient_id) REFERENCES users (id),
+    INDEX conversation (sender_id, recipient_id, id),
+    INDEX unread (recipient_id, read_at, sender_id)
 );

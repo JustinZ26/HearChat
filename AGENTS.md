@@ -1,35 +1,39 @@
 # HearChat: guide for AI agents
 
-HearChat is a voice-first messaging web app for visually impaired users. It is a portfolio piece: contacts are simulated and there is one hardcoded user with no login.
+HearChat is a voice-first messaging web app for visually impaired users. Everything in it can be done by voice, without seeing the screen. It is a portfolio piece: people sign in with only a username and chat live, on one computer for now. There are no passwords, so it must not be put online. The static demo simulates the other people.
 
 This file is the source of truth for every agent. `CLAUDE.md` and `GEMINI.md` only point here.
 
 ## Commands
 
-| Command            | What it does                                              |
-| ------------------ | --------------------------------------------------------- |
-| `npm install`      | Install dependencies (Node 22.9 or newer)                 |
-| `npm run db:up`    | Start MySQL in Docker; needs a `.env` (see `README.md`)   |
-| `npm run dev`      | Run the app on `PORT` and restart on backend changes      |
-| `npm run demo`     | Build and serve the static demo; no database needed       |
-| `npm run check`    | Formatting, lint and tests. Run it before calling it done |
-| `npm run format`   | Fix formatting                                            |
-| `npm run db:reset` | **Erases local data**, then reloads schema and seed       |
+| Command            | What it does                                                   |
+| ------------------ | -------------------------------------------------------------- |
+| `npm install`      | Install dependencies (Node 22.9 or newer)                      |
+| `npm run db:up`    | Start MySQL in Docker; needs a `.env` (see `README.md`)        |
+| `npm run dev`      | Run the app on `PORT` and restart on backend changes           |
+| `npm run demo`     | Build and serve the static demo; no database needed            |
+| `npm run check`    | Formatting, lint and tests. Run it before calling it done      |
+| `npm run test:db`  | Test the real SQL in a throwaway MySQL container; needs Docker |
+| `npm run format`   | Fix formatting                                                 |
+| `npm run db:reset` | **Erases local data**, then reloads schema and seed            |
 
 ## Where things go
 
-| Path                  | Contents                                                         |
-| --------------------- | ---------------------------------------------------------------- |
-| `frontend/*.html`     | One file per page                                                |
-| `frontend/js/pages/`  | One entry module per page; wires buttons to behaviour            |
-| `frontend/js/chat/`   | Chat state (`chat-controller.js`) and rendering (`chat-view.js`) |
-| `frontend/js/voice/`  | Speech, recognition, command parsing and voice flows             |
-| `frontend/js/data/`   | API and mock data sources behind one interface                   |
-| `frontend/js/shared/` | Small helpers used by several pages                              |
-| `frontend/styles/`    | One stylesheet per page, imported by `main.css`                  |
-| `backend/src/`        | Express app; all SQL is in `chat-store.js`                       |
-| `database/`           | `schema.sql` and `seed.sql`                                      |
-| `tests/`              | Node test runner, `*.test.js`                                    |
+| Path                  | Contents                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `frontend/index.html` | The whole app on one page; the call and contact pages are unlinked                      |
+| `frontend/js/pages/`  | One entry module per page; wires buttons to behaviour                                   |
+| `frontend/js/chat/`   | Chat state (`chat-controller.js`) and rendering (`chat-view.js`)                        |
+| `frontend/js/voice/`  | Conversation loop, understanding phrases and voice flows                                |
+| `frontend/js/data/`   | API and mock data sources behind one interface                                          |
+| `frontend/js/shared/` | Small helpers used by several pages                                                     |
+| `frontend/styles/`    | One stylesheet per part of the app, imported by `main.css`                              |
+| `backend/src/`        | Express app; all SQL is in `chat-store.js`, live events in `live-events.js`             |
+| `database/`           | `schema.sql` and `seed.sql`                                                             |
+| `tests/`              | Node test runner, `*.test.js`; `tests/db/` needs a database, `tests/browser/` a browser |
+| `docs/plans/`         | One plan per large change, with its status and next steps                               |
+
+Continuing earlier work? Read `docs/plans/voice-messenger.md` first: it has the current state and next steps.
 
 `dist/` is generated by the demo build. Never edit it.
 
@@ -37,13 +41,20 @@ This file is the source of truth for every agent. `CLAUDE.md` and `GEMINI.md` on
 
 - Vanilla JavaScript ES modules, no framework or bundler. Ask before adding a dependency.
 - The user may not see the screen. Every voice flow must say what happened, including failures.
+- Everything must work by voice. A new button runs a voice flow, so both do the same (`data-action="say"` with a `data-phrase`).
+- Never send, delete or log out on an unclear answer: use `isYes()`, which accepts only a plain yes.
+- Offer at most five choices in one spoken sentence.
+- After changing a voice flow, run `tests/browser/voice-check.js` in the demo; its first lines explain how.
+- Do not leave `index.html` for a feature: a page change ends the hands-free conversation.
 - Everything on the chat page must work by keyboard. Do not redraw elements that may hold focus; update them in place.
 - Give icon-only buttons an `aria-label`, and never disable page zoom.
 - Never put data into `innerHTML`. Use `el()` from `frontend/js/shared/dom.js`.
 - Pages read and write chat data only through `frontend/js/data/index.js`. A change to that interface must be made in both sources and in the API.
 - Bind buttons with `data-action` and `onAction()`, not CSS classes or inline `onclick`.
 - Use relative URLs for pages and assets, so the demo works from a subfolder.
-- Keep `database/seed.sql` and `frontend/js/data/mock-data.js` in step.
+- Keep the sample people in `database/seed.sql` and `frontend/js/data/mock-data.js` in step.
+- The backend takes the sender from the session, never from the request.
+- Flows talk only through their `session` (`say`, `ask`, `listen`), so an interrupted flow stops. News goes through `addMessageNews()`, so it never talks into an open microphone.
 - Use `?` placeholders in SQL. Never commit `.env`.
 - Do not commit or push unless the user asks.
 

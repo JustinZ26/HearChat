@@ -1,42 +1,48 @@
-import { playListeningCue } from './listening-cue.js';
-
 const getRecognition = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 
-export const isRecognitionSupported = () => Boolean(getRecognition());
-
-let active;
-
-export const stopListening = () => active?.abort();
+// Trying again right away does not help with these.
+const LASTING_ERRORS = ['not-allowed', 'service-not-allowed', 'audio-capture', 'network'];
+const SETTLE_MS = 250; // a result can still follow the end of the recording
 
 /**
- * Listens for one phrase. Resolves to { transcript, error }; transcript is null
- * when nothing was heard. Starting a new session cancels the previous one.
+ * Opens the microphone for one phrase. `result` resolves to { text } or, when nothing was
+ * heard, { text: null }, with `problem` set if the microphone cannot be used at all.
  */
-export function listenOnce() {
-    stopListening();
+export function openMicrophone({ onInterim = () => {} } = {}) {
+    const Recognition = getRecognition();
+    if (!Recognition) {
+        return { result: Promise.resolve({ text: null, problem: 'missing' }), close() {} };
+    }
 
-    return new Promise((resolve) => {
-        const recognition = new (getRecognition())();
-        active = recognition;
-        recognition.lang = 'en-US';
-        recognition.interimResults = false;
-        recognition.continuous = false;
-        recognition.maxAlternatives = 1;
+    const recognition = new Recognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
 
-        // Only the first call settles the promise; `onend` always follows the others.
-        const finish = (transcript, error = null) => {
-            if (active === recognition) active = undefined;
-            resolve({ transcript, error });
-        };
-        recognition.onstart = playListeningCue;
-        recognition.onresult = (event) => finish(event.results[0][0].transcript);
-        recognition.onerror = (event) => finish(null, event.error);
-        recognition.onend = () => finish(null);
+    let settle;
+    const result = new Promise((resolve) => (settle = resolve));
+    recognition.onresult = ({ results }) => {
+        const latest = results[results.length - 1];
+        const text = latest[0].transcript.trim();
+        if (latest.isFinal) settle({ text: text || null });
+        else onInterim(text);
+    };
+    recognition.onerror = ({ error }) => {
+        if (LASTING_ERRORS.includes(error)) settle({ text: null, problem: error });
+    };
+    recognition.onend = () => setTimeout(() => settle({ text: null }), SETTLE_MS);
 
-        try {
-            recognition.start();
-        } catch (err) {
-            finish(null, err.message);
-        }
-    });
+    try {
+        recognition.start();
+    } catch {
+        settle({ text: null, problem: 'not-allowed' });
+    }
+    return {
+        result,
+        close() {
+            recognition.abort();
+            settle({ text: null });
+        },
+    };
 }

@@ -1,17 +1,109 @@
-/* Global Styles */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+/* Global styles. Neutral greys and one brand colour, which means "you" and "your turn". */
+:root {
+    --brand: #1b48b5;
+    --open: #e4ebfa;
+    --ink: #16181d;
+    --muted: #454a54;
+    --line: #e2e4e9;
+    --edge: #7a808c;
+    --side: #ffffff;
+    --hover: #f3f4f7;
+    --wall: #eef0f3;
+    --theirs: #ffffff;
+    --focus: #16181d;
+    --danger: #a01818;
+    color-scheme: light;
+    font-size: 106.25%;
 }
 
+:root[data-theme='dark'] {
+    --open: #26345a;
+    --ink: #f1f2f4;
+    --muted: #c6cad2;
+    --line: #2b2f37;
+    --edge: #868c98;
+    --side: #181a1f;
+    --hover: #22252c;
+    --wall: #0f1114;
+    --theirs: #272b33;
+    --focus: #ffffff;
+    --danger: #ffb4ab;
+    color-scheme: dark;
+}
+
+:root[data-size='1'] {
+    font-size: 130%;
+}
+:root[data-size='2'] {
+    font-size: 160%;
+}
+* {
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+[hidden] {
+    display: none !important;
+}
+html,
 body {
-    background-color: #f5f7fb;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    height: 100%;
+}
+body {
+    font:
+        400 1rem/1.4 'Atkinson Hyperlegible Next',
+        'Atkinson Hyperlegible',
+        Verdana,
+        sans-serif;
+    color: var(--ink);
+    background: var(--side);
+    overflow-wrap: anywhere;
+}
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+button {
+    cursor: pointer;
+}
+ul {
+    list-style: none;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+.round {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+}
+.round svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.round:hover {
+    background: var(--hover);
 }
 
 /* Holding the screen starts a voice command, so it must not select text. */
@@ -26,20 +118,4 @@ body {
         -webkit-user-select: text;
         user-select: text;
     }
-}
-
-/* The white ring keeps the outline visible on blue backgrounds. */
-:focus-visible {
-    outline: 3px solid #1a3fa8;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 2px #fff;
-}
-
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
 }

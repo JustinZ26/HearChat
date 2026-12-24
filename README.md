@@ -4,12 +4,15 @@
 
 ## Features
 
-- **Hold to speak:** hold anywhere on the chat page for one second, then say a command such as "reply", "unread", "who", "navigate" or "message". See [all voice commands](docs/voice-commands.md).
-- **Keyboard access:** press Alt+V for a voice command and Escape to stop it. Tab reaches every chat control, and arrow keys move between messages.
-- **Spoken messages:** click a message bubble, or press Enter on it, to hear it. New replies are read aloud.
-- **Dictation:** use the microphone button to fill in a message by voice.
+- **Hands-free:** press any key once, then only talk. Say "read", "message Kelra I am on my way" or "help"; HearChat answers and keeps listening. See [all voice commands](docs/voice-commands.md).
+- **Safe to use without looking:** messages are read back and sent only after a clear "yes", and "undo" reverses the latest action.
+- **Forgiving:** names are found even when misheard, and unclear phrases get suggestions.
+- **Keyboard access:** press Alt+V to talk. Tab reaches every control, and arrow keys move between people and messages.
+- **Live chat:** join with a username, see who is online and message anyone. Messages arrive at once.
+- **Spoken messages:** new messages in the open chat are read aloud; for other chats you hear who wrote.
+- **Your way:** change voice speed, volume, text size and colours, or mute HearChat to use your own screen reader.
 
-Contacts are simulated: they answer with canned replies, and calls are mock-ups.
+There are no passwords: anyone who types a username gets that account and its chats. **Do not put this version online.** In the demo, the other people are simulated and answer with canned replies.
 
 ## Tech stack
 
@@ -39,6 +42,12 @@ npm run dev
 
 Both run at <http://localhost:3000>. If that port is taken, set `PORT` in `.env`.
 
+If the server says the database has an older layout, run `npm run db:reset`. It **erases local data**.
+
+### Try it with two people
+
+Tabs of one browser share a login, so use a normal window for the first person and a private window (or another browser) for the second. Join with a different name in each. The sample users, such as Kelra, do not answer; sign in as one to see their side.
+
 ## Develop
 
-`npm run check` runs formatting, lint and tests. For the code layout see [AGENTS.md](AGENTS.md), and for the design see [docs/architecture.md](docs/architecture.md). Planned work is in the [backlog](docs/backlog.md).
+`npm run check` runs formatting, lint and tests. `npm run test:db` tests the SQL in a throwaway database and needs Docker. For the code layout see [AGENTS.md](AGENTS.md), and for the design see [docs/architecture.md](docs/architecture.md). Planned work is in the [backlog](docs/backlog.md).

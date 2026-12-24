@@ -18,6 +18,13 @@
     color: #fff;
 }
 
+.back-btn {
+    margin-right: 20px;
+    color: #1b48b5;
+    font-size: 20px;
+    text-decoration: none;
+}
+
 .contact-info-header .back-btn {
     color: #fff;
 }

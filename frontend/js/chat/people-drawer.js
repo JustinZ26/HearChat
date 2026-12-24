@@ -1,5 +1,5 @@
-/** The contact list is always visible on desktop and slides open on phones. */
-export function setupContactsDrawer() {
+/** The people list is always visible on desktop and slides open on phones. */
+export function setupPeopleDrawer() {
     const sidebar = document.querySelector('.sidebar');
     const main = document.querySelector('.chat-main');
     const toggle = document.querySelector('.chats-toggle');
@@ -13,18 +13,20 @@ export function setupContactsDrawer() {
         main.inert = open; // the open list covers the chat
     }
 
+    function open() {
+        if (phone.matches) setOpen(true);
+    }
+
     function close({ returnFocus = false } = {}) {
         if (!isOpen()) return;
         setOpen(false);
         if (returnFocus) toggle.focus();
     }
 
-    const toggleOpen = () => {
-        if (phone.matches) setOpen(!isOpen());
-    };
+    const toggleOpen = () => (isOpen() ? close() : open());
     toggle.addEventListener('click', toggleOpen);
     document.querySelector('.logo').addEventListener('click', toggleOpen);
     phone.addEventListener('change', () => close());
 
-    return { close };
+    return { open, close };
 }

@@ -1,0 +1,1935 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HearChat redesign</title>
+        <meta
+            name="claude:search"
+            content="Clickable mockup of HearChat, a voice-first messaging app for blind and low-vision people. Speak or type a message, check it, send it, take it back, and hear messages read aloud. Black on signal yellow, large type, no chat bubbles."
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --ink: #17150f;
+                --paper: #ffffff;
+                --side: #e4e7ea;
+                --muted: #45484d;
+                --line: #6d7177;
+                --rule: #c5cad0;
+                --mine: #fff0b8;
+                --signal: #ffc20e;
+                --signal-edge: #b98600;
+                --on-signal: #17150f;
+                --live: #1036a8;
+                --stop: #a8150c;
+                color-scheme: light;
+                font-size: 125%;
+            }
+            :root[data-theme='dark'] {
+                --ink: #ffffff;
+                --paper: #17191d;
+                --side: #262a30;
+                --muted: #d0d4da;
+                --line: #969ca6;
+                --rule: #454b54;
+                --mine: #46390a;
+                --stop: #ffb3ab;
+                color-scheme: dark;
+            }
+            :root[data-size='large'] {
+                font-size: 150%;
+            }
+            :root[data-size='largest'] {
+                font-size: 187.5%;
+            }
+
+            * {
+                box-sizing: border-box;
+                min-width: 0;
+                margin: 0;
+                padding: 0;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            html,
+            body {
+                height: 100%;
+            }
+            body {
+                font:
+                    400 1rem/1.45 'Atkinson Hyperlegible Next',
+                    'Atkinson Hyperlegible',
+                    Verdana,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--paper);
+                overflow-wrap: anywhere;
+            }
+            button,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+            h1,
+            h2,
+            h3 {
+                line-height: 1.1;
+                font-weight: 800;
+                letter-spacing: -0.015em;
+            }
+            ul {
+                list-style: none;
+            }
+            .sr {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+
+            /* One focus style everywhere: a thick ring in the text colour of whatever it sits on. */
+            :focus-visible {
+                outline: 4px solid currentColor;
+                outline-offset: 3px;
+            }
+            .key:focus-visible {
+                outline-color: var(--ring, var(--ink));
+            }
+
+            /* Keys: flat face, solid lower edge, like a large-print keyboard. */
+            .key {
+                min-height: 2.6rem;
+                padding: 0.35rem 0.9rem 0.5rem;
+                border: 2px solid var(--ink);
+                border-bottom-width: 6px;
+                border-radius: 5px;
+                background: var(--paper);
+                color: var(--ink);
+                font-weight: 600;
+                line-height: 1.15;
+                overflow-wrap: normal;
+                flex: none;
+                cursor: pointer;
+            }
+            .key:hover {
+                text-decoration: underline;
+                text-decoration-thickness: 2px;
+                text-underline-offset: 3px;
+            }
+            .key:active {
+                border-bottom-width: 2px;
+                margin-top: 4px;
+            }
+            .key.solid {
+                background: var(--ink);
+                color: var(--paper);
+            }
+            #live {
+                position: fixed;
+                top: 0;
+                left: 0;
+            }
+            .key small {
+                display: block;
+                font-size: 0.8rem;
+                font-weight: 400;
+            }
+
+            /* Reviewer strip: not part of the design. */
+            .lab {
+                background: var(--paper);
+                border-bottom: 1px dashed var(--line);
+                font-size: 0.8rem;
+                padding: 0.15rem 1rem;
+            }
+            .lab summary {
+                cursor: pointer;
+                padding: 0.3rem 0;
+                width: fit-content;
+            }
+            .lab div {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.4rem;
+                padding: 0.3rem 0 0.6rem;
+            }
+            .lab button {
+                min-height: 2.2rem;
+                padding: 0.2rem 0.6rem;
+                background: none;
+                border: 1px solid var(--line);
+                border-radius: 3px;
+                cursor: pointer;
+            }
+
+            .screen {
+                position: relative;
+                overflow: hidden;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+            }
+            .skip {
+                position: absolute;
+                left: 1rem;
+                top: -10rem;
+                z-index: 5;
+                background: var(--ink);
+                color: var(--paper);
+                padding: 0.6rem 1rem;
+            }
+            .skip:focus {
+                top: 0.5rem;
+            }
+
+            .app {
+                flex: 1;
+                min-height: 0;
+                display: grid;
+                grid-template: minmax(0, 1fr) auto / minmax(0, 17rem) minmax(0, 1fr);
+            }
+            .people {
+                background: var(--side);
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 1rem 1.1rem 0.7rem;
+            }
+            .brand svg {
+                width: 2.5rem;
+                height: 1.75rem;
+                flex: none;
+            }
+            .brand h1 {
+                font-size: 1.45rem;
+                flex: 1;
+            }
+            .find {
+                padding: 0 1.1rem 0.8rem;
+            }
+            .find label {
+                display: block;
+                font-size: 0.85rem;
+                color: var(--muted);
+                margin-bottom: 0.2rem;
+            }
+            .field {
+                width: 100%;
+                min-height: 2.6rem;
+                padding: 0.3rem 0.7rem;
+                background: var(--paper);
+                color: var(--ink);
+                border: 2px solid var(--line);
+                border-radius: 3px;
+            }
+            #list {
+                flex: 1;
+                overflow-y: auto;
+            }
+            .person {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 0 0.6rem;
+                width: 100%;
+                padding: 0.65rem 1.1rem 0.75rem;
+                text-align: left;
+                background: none;
+                border: 0;
+                border-top: 1px solid var(--rule);
+                cursor: pointer;
+            }
+            .person:focus-visible,
+            .line:focus-visible {
+                outline-offset: -5px;
+            }
+            .person:hover {
+                background: var(--paper);
+            }
+            .person b {
+                font-size: 1.15rem;
+                font-weight: 800;
+                line-height: 1.25;
+            }
+            .person span {
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+            .person .last {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .person .new {
+                justify-self: end;
+                align-self: start;
+                background: var(--signal);
+                color: var(--on-signal);
+                font-weight: 800;
+                padding: 0.05rem 0.45rem;
+                border-radius: 3px;
+                border: 1px solid var(--on-signal);
+            }
+            .person[aria-current='true'] {
+                background: var(--ink);
+                color: var(--paper);
+            }
+            .person[aria-current='true'] span:not(.new) {
+                color: inherit;
+            }
+            .foot {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.7rem 1.1rem;
+                border-top: 1px solid var(--rule);
+            }
+            .foot p {
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+            .foot b {
+                display: block;
+                font-size: 1rem;
+                color: var(--ink);
+            }
+
+            .chat {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .chat header {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 1rem 1.6rem 0.8rem;
+                border-bottom: 3px solid var(--ink);
+            }
+            .chat header div {
+                flex: 1;
+            }
+            .chat h2 {
+                width: fit-content;
+                font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+                outline-offset: 6px;
+            }
+            .back {
+                display: none;
+            }
+            .state {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                color: var(--muted);
+            }
+            .state::before {
+                content: '';
+                width: 0.75rem;
+                height: 0.75rem;
+                border: 2px solid currentColor;
+                border-radius: 50%;
+            }
+            .state.on::before {
+                background: currentColor;
+            }
+            .offline {
+                background: var(--ink);
+                color: var(--paper);
+                padding: 0.6rem 1.6rem;
+                font-weight: 600;
+            }
+            #log {
+                position: relative;
+                flex: 1;
+                overflow-y: auto;
+                padding-bottom: 1rem;
+                scroll-padding-block: 1rem;
+            }
+            .mark {
+                padding: 0.9rem 1.6rem 0.3rem;
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: var(--muted);
+            }
+            .mark.fresh {
+                color: var(--ink);
+            }
+            .mark.fresh span {
+                background: var(--signal);
+                color: var(--on-signal);
+                padding: 0.1rem 0.5rem;
+            }
+            .line {
+                display: grid;
+                grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+                gap: 0 1rem;
+                align-items: baseline;
+                width: 100%;
+                padding: 0.55rem 1.6rem;
+                text-align: left;
+                background: none;
+                border: 0;
+                cursor: pointer;
+            }
+            .line b {
+                font-weight: 800;
+            }
+            .line .text {
+                grid-column: 2;
+                font-size: 1.2rem;
+                line-height: 1.4;
+                max-width: 34em;
+            }
+            .line time {
+                grid-column: 3;
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+            .line:hover .text {
+                text-decoration: underline;
+                text-decoration-thickness: 1px;
+                text-underline-offset: 4px;
+            }
+            .mine .line {
+                background: var(--mine);
+            }
+            .line.reading {
+                background: var(--ink);
+                color: var(--paper);
+            }
+            .line.reading time {
+                color: inherit;
+            }
+            .line mark {
+                background: var(--signal);
+                color: var(--on-signal);
+            }
+            .undo {
+                padding: 0.5rem 1.6rem 0.6rem calc(1.6rem + 9.5rem);
+                background: var(--mine);
+            }
+            .empty {
+                padding: 2rem 1.6rem;
+                font-size: 1.2rem;
+                max-width: 32em;
+            }
+
+            /* The slab: the one loud element. Its colour, words and dots all change with the state. */
+            .slab {
+                grid-column: 1 / -1;
+                background: var(--signal);
+                color: var(--on-signal);
+                --ink: #17150f;
+                --paper: #ffffff;
+                --line: #17150f;
+                padding: 0.7rem 1.6rem 1rem;
+            }
+            .said {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 0.6rem;
+            }
+            .said p {
+                flex: 1;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                overflow: hidden;
+            }
+            .checking #caption {
+                visibility: hidden;
+                height: 0;
+            }
+            .plain {
+                flex: none;
+                min-height: 2.3rem;
+                padding: 0.1rem 0.5rem;
+                border: 0;
+                background: none;
+                font-weight: 600;
+                text-decoration: underline;
+                text-decoration-thickness: 2px;
+                text-underline-offset: 4px;
+                cursor: pointer;
+            }
+            .idle {
+                display: grid;
+                grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.5fr) auto;
+                gap: 0.9rem;
+                align-items: stretch;
+            }
+            .speak {
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                min-height: 4.2rem;
+                font-size: 1.3rem;
+                font-weight: 800;
+                text-align: left;
+            }
+            .speak svg {
+                width: 1.7rem;
+                height: 2.2rem;
+                flex: none;
+            }
+            .write {
+                display: flex;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+            .write .field {
+                font-size: 1.1rem;
+            }
+            .live {
+                background: var(--live);
+                color: #fff;
+                --ink: #fff;
+                --paper: var(--live);
+                --ring: #fff;
+            }
+            .live .key.solid {
+                color: var(--live);
+            }
+            .slab h3 {
+                width: fit-content;
+                font-size: 1.5rem;
+                outline-offset: 6px;
+            }
+            .words {
+                font-size: 1.4rem;
+                line-height: 1.35;
+                margin: 0.3rem 0 0.8rem;
+                max-width: 40em;
+                max-height: 28vh;
+                overflow-y: auto;
+                min-height: 1.9rem;
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.7rem;
+                align-items: center;
+            }
+            .dots {
+                display: flex;
+                align-items: flex-end;
+                gap: 6px;
+                height: 60px;
+                overflow: hidden;
+                margin-bottom: 0.5rem;
+            }
+            .dots i {
+                flex: none;
+                width: 10px;
+                height: 12px;
+                background: radial-gradient(circle at 5px 6px, currentColor 4.5px, transparent 5px)
+                    0 100% / 10px 12px repeat-y;
+            }
+
+            dialog {
+                margin: auto;
+                width: min(40rem, calc(100vw - 2rem));
+                max-height: calc(100dvh - 2rem);
+                overflow-y: auto;
+                border: 3px solid var(--ink);
+                background: var(--paper);
+                color: var(--ink);
+                padding: 1.3rem 1.5rem 1.5rem;
+            }
+            dialog::backdrop {
+                background: rgb(0 0 0 / 0.6);
+            }
+            dialog h2 {
+                font-size: 1.6rem;
+            }
+            dialog > p {
+                margin: 0.3rem 0 0.9rem;
+            }
+            .commands button {
+                display: grid;
+                grid-template-columns: 7rem minmax(0, 1fr);
+                gap: 0 1rem;
+                align-items: baseline;
+                width: 100%;
+                min-height: 3rem;
+                padding: 0.6rem 0.5rem;
+                text-align: left;
+                background: none;
+                border: 0;
+                border-top: 1px solid var(--rule);
+                cursor: pointer;
+            }
+            .commands button:hover {
+                background: var(--side);
+            }
+            .commands b {
+                font-size: 1.2rem;
+                font-weight: 800;
+            }
+            dialog .row {
+                margin-top: 1rem;
+            }
+
+            .page {
+                flex: 1;
+                overflow-y: auto;
+            }
+            .page > * {
+                width: min(46rem, 100%);
+                padding-inline: 1.6rem;
+            }
+            .page header {
+                display: flex;
+                align-items: center;
+                gap: 1.2rem;
+                padding-top: 1.4rem;
+            }
+            .page h2 {
+                font-size: 2.2rem;
+            }
+            fieldset {
+                border: 0;
+                margin: 1.6rem 0 0;
+            }
+            legend {
+                font-size: 1.2rem;
+                font-weight: 800;
+            }
+            fieldset p {
+                color: var(--muted);
+            }
+            .opts {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 0.5rem;
+            }
+            .opts label {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                min-height: 2.8rem;
+                padding: 0.4rem 1rem 0.4rem 0.7rem;
+                border: 2px solid var(--line);
+                border-radius: 3px;
+                cursor: pointer;
+            }
+            .opts input {
+                width: 1.2rem;
+                height: 1.2rem;
+                accent-color: var(--ink);
+                flex: none;
+            }
+            .opts label:has(:checked) {
+                background: var(--signal);
+                color: var(--on-signal);
+                border-color: var(--on-signal);
+                font-weight: 600;
+            }
+            .opts label:has(:checked) input {
+                accent-color: var(--on-signal);
+            }
+            .opts label:has(:focus-visible) {
+                outline: 4px solid var(--ink);
+                outline-offset: 3px;
+            }
+            .opts input:focus-visible {
+                outline: none;
+            }
+            .out {
+                padding-block: 2rem 3rem;
+            }
+
+            .join {
+                flex: 1;
+                overflow-y: auto;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+            .join .sign {
+                background: var(--signal);
+                color: var(--on-signal);
+                padding: 2rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 2rem;
+            }
+            .join .sign svg {
+                width: min(100%, 24rem);
+            }
+            .join h1 {
+                font-size: clamp(2.6rem, 6vw, 4.4rem);
+            }
+            .join .sign p {
+                font-size: 1.2rem;
+                max-width: 22em;
+            }
+            .join form {
+                align-self: center;
+                padding: 2rem;
+                max-width: 28rem;
+            }
+            .join form h2 {
+                font-size: 1.6rem;
+                margin-bottom: 1rem;
+            }
+            .join label {
+                font-weight: 600;
+            }
+            .join .field {
+                font-size: 1.3rem;
+                min-height: 3.2rem;
+                margin: 0.2rem 0 0.4rem;
+            }
+            .join form p {
+                margin-bottom: 0.8rem;
+                color: var(--muted);
+            }
+            .join form .bad {
+                color: var(--stop);
+                font-weight: 600;
+            }
+
+            @media (min-width: 861px) {
+                .same {
+                    opacity: 0;
+                }
+            }
+            @media (max-width: 860px) {
+                .app {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+                .app[data-pane='list'] .chat,
+                .app[data-pane='chat'] .people {
+                    display: none;
+                }
+                .back {
+                    display: block;
+                }
+                .chat header {
+                    padding: 0.7rem 1rem;
+                }
+                .line {
+                    grid-template-columns: minmax(0, 1fr) auto;
+                    padding-inline: 1rem;
+                }
+                .line .text {
+                    grid-column: 1 / -1;
+                    grid-row: 2;
+                }
+                .line time {
+                    grid-column: 2;
+                }
+                .app[data-pane='list'] :is(#speak, #write) {
+                    display: none;
+                }
+                .app[data-pane='list'] #commands {
+                    grid-column: 1 / -1;
+                }
+                .mark,
+                .offline,
+                .empty {
+                    padding-inline: 1rem;
+                }
+                .undo {
+                    padding-left: 1rem;
+                }
+                .slab {
+                    padding-inline: 1rem;
+                }
+                .idle {
+                    grid-template-columns: minmax(0, 1fr) auto;
+                }
+                .write {
+                    grid-column: 1 / -1;
+                    grid-row: 2;
+                }
+                .join {
+                    grid-template-columns: 1fr;
+                    align-content: start;
+                }
+                .join .sign svg {
+                    width: 9rem;
+                }
+                .commands button {
+                    grid-template-columns: 1fr;
+                }
+            }
+            @media (max-width: 560px) {
+                .key small {
+                    display: none;
+                }
+                .idle {
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 0.6rem;
+                }
+                .speak {
+                    min-height: 3.6rem;
+                    font-size: min(1.3rem, 8vw);
+                    padding-inline: 12px;
+                    gap: 12px;
+                }
+                .slab,
+                .line,
+                .mark,
+                .chat header,
+                .undo {
+                    padding-inline: 16px;
+                }
+                .chat header div {
+                    flex: 1 1 9rem;
+                }
+                .said p {
+                    -webkit-line-clamp: 3;
+                }
+                .write {
+                    grid-row: auto;
+                }
+                .chat header {
+                    flex-wrap: wrap;
+                    gap: 0.4rem 1rem;
+                }
+                .foot,
+                .brand,
+                .page header,
+                .said {
+                    flex-wrap: wrap;
+                }
+                .key {
+                    max-width: 100%;
+                }
+            }
+            /* Zoomed in or short window: stop pinning the slab and let the page scroll as one. */
+            .flow,
+            .flow .app {
+                height: auto;
+                min-height: 100%;
+                overflow: visible;
+            }
+            .flow .app {
+                grid-template-rows: auto auto;
+            }
+            .flow #list,
+            .flow #log,
+            .flow .words {
+                overflow: visible;
+                max-height: none;
+            }
+
+            @media (forced-colors: active) {
+                .person[aria-current='true'],
+                .line.reading {
+                    outline: 3px solid Highlight;
+                    outline-offset: -3px;
+                }
+                .slab {
+                    border-top: 4px solid CanvasText;
+                }
+                .dots i {
+                    background: CanvasText;
+                    forced-color-adjust: none;
+                }
+                .state.on::before {
+                    background: CanvasText;
+                    forced-color-adjust: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="screen" id="screen">
+            <details class="lab">
+                <summary>Mockup controls (not part of the design)</summary>
+                <div>
+                    <button data-lab="here">Erlangga writes</button>
+                    <button data-lab="other">Kelra writes</button>
+                    <button data-lab="drop">Drop or restore connection</button>
+                    <button data-lab="blocked">Block or allow microphone</button>
+                    <button data-lab="silence">Next recording hears nothing</button>
+                    <button data-lab="join">Sign-in screen</button>
+                </div>
+            </details>
+
+            <a class="skip" href="#text">Skip to message box</a>
+
+            <div class="app" id="app" data-pane="chat">
+                <nav class="people" aria-label="Chats">
+                    <div class="brand">
+                        <svg viewBox="0 0 50 35" aria-hidden="true" fill="currentColor">
+                            <use href="#hc" />
+                        </svg>
+                        <h1>HearChat</h1>
+                    </div>
+                    <div class="find">
+                        <label for="find">Find a person</label>
+                        <input class="field" id="find" type="search" autocomplete="off" />
+                    </div>
+                    <ul id="list" role="list" aria-label="People"></ul>
+                    <div class="foot">
+                        <p>Signed in as <b id="me">Sam</b></p>
+                        <button class="key" data-go="settings">Settings</button>
+                    </div>
+                </nav>
+
+                <main class="chat">
+                    <header>
+                        <button class="key back" id="back">Chats</button>
+                        <div>
+                            <h2 id="who" tabindex="-1"></h2>
+                            <p class="state" id="presence"></p>
+                        </div>
+                    </header>
+                    <p class="offline" id="offline" hidden>
+                        Connection lost. Reconnecting. You can keep writing.
+                    </p>
+                    <ul id="log" role="list" aria-label="Messages"></ul>
+                </main>
+
+                <section class="slab" id="slab" aria-label="Speak or write">
+                    <div class="said" id="said">
+                        <p id="caption"></p>
+                        <button class="plain" id="restore" hidden>Bring it back</button>
+                        <button class="plain" id="repeat" aria-keyshortcuts="Alt+R">Repeat</button>
+                    </div>
+
+                    <div class="idle" id="idle">
+                        <button class="key solid speak" id="speak" aria-keyshortcuts="Alt+M">
+                            <svg
+                                viewBox="0 0 26 34"
+                                aria-hidden="true"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="3"
+                            >
+                                <rect
+                                    x="8"
+                                    y="2"
+                                    width="10"
+                                    height="17"
+                                    rx="5"
+                                    fill="currentColor"
+                                />
+                                <path d="M2 14v2a11 11 0 0 0 22 0v-2M13 27v6M6 33h14" />
+                            </svg>
+                            <span>Speak a message<small>Alt+M</small></span>
+                        </button>
+                        <form class="write" id="write">
+                            <label class="sr" for="text" id="textlabel">Message</label>
+                            <input
+                                class="field"
+                                id="text"
+                                placeholder="Or type it here"
+                                autocomplete="off"
+                            />
+                            <button class="key">Send</button>
+                        </form>
+                        <button
+                            class="key"
+                            id="commands"
+                            aria-keyshortcuts="Alt+V"
+                            aria-haspopup="dialog"
+                        >
+                            Commands<small>Alt+V</small>
+                        </button>
+                    </div>
+
+                    <div id="listening" hidden>
+                        <div class="dots" id="dots" aria-hidden="true"></div>
+                        <h3 id="lhead" tabindex="-1">Listening</h3>
+                        <p class="words" id="heard"></p>
+                        <div class="row">
+                            <button class="key solid" id="done">Done speaking</button>
+                            <button class="key" data-cancel>
+                                Cancel<span class="sr"> recording</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="review" hidden>
+                        <h3 id="rhead" tabindex="-1"></h3>
+                        <p class="words" id="draft"></p>
+                        <div class="row">
+                            <button class="key solid" id="send">Send</button>
+                            <button class="key" id="more">Add more</button>
+                            <button class="key" id="again">Say it again</button>
+                            <button class="key" id="edit">Edit as text</button>
+                            <button class="key" data-cancel>Discard</button>
+                        </div>
+                    </div>
+
+                    <div id="trouble" hidden>
+                        <h3 id="thead" tabindex="-1"></h3>
+                        <p class="words" id="fix"></p>
+                        <div class="row">
+                            <button class="key solid" id="retry">Try again</button>
+                            <button class="key" id="type">Type instead</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <main class="page" id="settings" hidden>
+                <header>
+                    <button class="key" data-go="app">Back to chats</button>
+                    <h2 tabindex="-1">Settings</h2>
+                </header>
+                <form id="prefs">
+                    <fieldset>
+                        <legend>Who reads things aloud</legend>
+                        <p>Choose one so two voices never talk over each other.</p>
+                        <div class="opts">
+                            <label
+                                ><input type="radio" name="voice" value="app" checked /> HearChat’s
+                                voice</label
+                            >
+                            <label
+                                ><input type="radio" name="voice" value="reader" /> My screen reader
+                                or braille display</label
+                            >
+                            <label
+                                ><input type="radio" name="voice" value="text" /> Nobody, only show
+                                the words</label
+                            >
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Reading speed</legend>
+                        <div class="opts">
+                            <label><input type="radio" name="rate" value="0.8" /> Slow</label>
+                            <label
+                                ><input type="radio" name="rate" value="1" checked /> Normal</label
+                            >
+                            <label><input type="radio" name="rate" value="1.6" /> Fast</label>
+                            <label><input type="radio" name="rate" value="2.4" /> Very fast</label>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Text size</legend>
+                        <div class="opts">
+                            <label
+                                ><input type="radio" name="size" value="normal" checked />
+                                Large</label
+                            >
+                            <label><input type="radio" name="size" value="large" /> Larger</label>
+                            <label
+                                ><input type="radio" name="size" value="largest" /> Largest</label
+                            >
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Colours</legend>
+                        <div class="opts">
+                            <label
+                                ><input type="radio" name="theme" value="auto" checked /> Same as my
+                                device</label
+                            >
+                            <label><input type="radio" name="theme" value="light" /> Light</label>
+                            <label><input type="radio" name="theme" value="dark" /> Dark</label>
+                        </div>
+                    </fieldset>
+                </form>
+                <div class="out"><button class="key" data-go="join">Log out</button></div>
+            </main>
+
+            <main class="join" id="join" hidden>
+                <div class="sign">
+                    <svg viewBox="0 0 50 35" aria-hidden="true" fill="currentColor">
+                        <use href="#hc" />
+                    </svg>
+                    <div>
+                        <h1>HearChat</h1>
+                        <p>Send and hear messages with your voice, your keyboard, or both.</p>
+                    </div>
+                </div>
+                <form id="signin" novalidate>
+                    <h2 tabindex="-1">Join or come back</h2>
+                    <label for="name">Username</label>
+                    <input
+                        class="field"
+                        id="name"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        aria-describedby="nameerror namehint"
+                    />
+                    <p class="bad" id="nameerror" hidden></p>
+                    <p id="namehint">
+                        2 to 20 letters, numbers or underscores. There is no password, so anyone can
+                        use any name.
+                    </p>
+                    <button class="key solid speak">Join</button>
+                </form>
+            </main>
+        </div>
+
+        <dialog id="menu" aria-labelledby="mhead">
+            <h2 id="mhead" tabindex="-1">Say a command</h2>
+            <p id="mhint">Listening. Say one of these words, or press it.</p>
+            <ul class="commands" id="mlist" role="list"></ul>
+            <div class="row"><button class="key" id="mclose">Close</button></div>
+        </dialog>
+
+        <div class="sr" id="live" aria-live="polite"></div>
+
+        <!-- The mark is "hc" in braille; pale dots are the unraised positions. -->
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <symbol id="hc" viewBox="0 0 50 35">
+                <circle cx="5" cy="5" r="4.6" />
+                <circle cx="5" cy="17.5" r="4.6" />
+                <circle cx="17.5" cy="17.5" r="4.6" />
+                <circle cx="32.5" cy="5" r="4.6" />
+                <circle cx="45" cy="5" r="4.6" />
+                <g opacity="0.28">
+                    <circle cx="17.5" cy="5" r="2" />
+                    <circle cx="5" cy="30" r="2" />
+                    <circle cx="17.5" cy="30" r="2" />
+                    <circle cx="32.5" cy="17.5" r="2" />
+                    <circle cx="45" cy="17.5" r="2" />
+                    <circle cx="32.5" cy="30" r="2" />
+                    <circle cx="45" cy="30" r="2" />
+                </g>
+            </symbol>
+        </svg>
+
+        <script>
+            {
+                const $ = (id) => document.getElementById(id);
+                const el = (tag, props = {}, ...kids) => {
+                    const node = Object.assign(document.createElement(tag), props);
+                    node.append(...kids);
+                    return node;
+                };
+                const calm = matchMedia('(prefers-reduced-motion: reduce)');
+                const darkDevice = matchMedia('(prefers-color-scheme: dark)');
+                const clock = (d) =>
+                    d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                const ago = (min) => new Date(Date.now() - min * 60000);
+
+                let atEnd = true;
+                let nextId = 1;
+                const msg = (from, text, min = 0) => ({ id: nextId++, from, text, at: ago(min) });
+                const people = [
+                    {
+                        name: 'Erlangga',
+                        online: true,
+                        unread: 2,
+                        draft: '',
+                        messages: [
+                            msg('me', 'Did the bus stop move? I walked past it twice.', 48),
+                            msg('Erlangga', 'Yes, it is on the other side of the bakery now.', 46),
+                            msg('me', 'Good to know, thank you.', 45),
+                            msg('Erlangga', 'Are you free later?', 31),
+                            msg(
+                                'Erlangga',
+                                'We could take bus 12 together. I can meet you at the bakery door.',
+                                30,
+                            ),
+                        ],
+                    },
+                    {
+                        name: 'JingkoisReal',
+                        online: false,
+                        unread: 1,
+                        draft: '',
+                        messages: [msg('JingkoisReal', "I'll be there in 10 minutes.", 10)],
+                    },
+                    {
+                        name: 'JingkoGod',
+                        online: false,
+                        unread: 0,
+                        draft: '',
+                        messages: [
+                            msg('me', 'Hey, how is it going?', 65),
+                            msg('JingkoGod', "I'll check and get back to you.", 64),
+                        ],
+                    },
+                    {
+                        name: 'Kelra',
+                        online: false,
+                        unread: 0,
+                        draft: '',
+                        messages: [
+                            msg('Kelra', "Hey, how's it going?", 82),
+                            msg('me', "Hi Kelra! I'm doing well.", 80),
+                        ],
+                    },
+                ];
+                let current = people[0];
+                let freshFrom = null;
+                let mode = 'idle';
+                let offline = false,
+                    blocked = false,
+                    silence = false;
+                let recipient = null;
+                let spokenDraft = '';
+                let lastSaid = '';
+                const held = [];
+                const prefs = { voice: 'app', rate: '1', size: 'normal', theme: 'auto' };
+                try {
+                    Object.assign(prefs, JSON.parse(localStorage.getItem('hc-prefs') || '{}'));
+                } catch {
+                    /* private window */
+                }
+
+                /* ---------- Speaking ---------- */
+                let turn = 0,
+                    speaking = false,
+                    touched = false;
+                addEventListener('pointerdown', () => (touched = true), true);
+                addEventListener('keydown', () => (touched = true), true);
+
+                function hush() {
+                    turn++;
+                    speaking = false;
+                    if (window.speechSynthesis) speechSynthesis.cancel();
+                    for (const line of document.querySelectorAll('.line.reading')) {
+                        line.classList.remove('reading');
+                        const text = line.querySelector('.text');
+                        text.textContent = text.textContent;
+                    }
+                    $('repeat').textContent = 'Repeat';
+                }
+
+                /** Says something three ways at once: caption, and voice or live region. */
+                function say(text, { line = null, offset = 0, reader = text } = {}) {
+                    hush();
+                    const mine = turn;
+                    lastSaid = text;
+                    $('caption').textContent = text;
+                    fit();
+                    if (prefs.voice === 'reader') {
+                        $('live').textContent = '';
+                        setTimeout(() => ($('live').textContent = reader), 60);
+                        return;
+                    }
+                    if (line) line.classList.add('reading');
+                    const mark = (index) => {
+                        if (mine !== turn || !line) return;
+                        const target = line.querySelector('.text');
+                        const full = target.textContent;
+                        const at = index - offset;
+                        if (at < 0) return;
+                        const word = full.slice(at).match(/^\S+/)?.[0] ?? '';
+                        target.replaceChildren(
+                            full.slice(0, at),
+                            el('mark', { textContent: word }),
+                            full.slice(at + word.length),
+                        );
+                    };
+                    const finish = () => {
+                        if (mine === turn) {
+                            hush();
+                            flushNews();
+                        }
+                    };
+                    speaking = true;
+                    $('repeat').textContent = 'Stop';
+                    if (prefs.voice === 'app' && window.speechSynthesis && touched) {
+                        const u = new SpeechSynthesisUtterance(text);
+                        u.lang = 'en';
+                        u.rate = Number(prefs.rate);
+                        u.onboundary = (e) => mark(e.charIndex);
+                        u.onend = finish;
+                        u.onerror = finish;
+                        speechSynthesis.speak(u);
+                    }
+                    const words = [...text.matchAll(/\S+/g)];
+                    if (prefs.voice === 'text') {
+                        if (!line) {
+                            hush();
+                            return;
+                        }
+                        words.forEach((w, i) => setTimeout(() => mark(w.index), i * 300));
+                        setTimeout(finish, words.length * 300 + 300);
+                    } else {
+                        // Some browsers have no voice installed and never report the end.
+                        setTimeout(finish, (words.length * 700 + 3000) / Number(prefs.rate));
+                    }
+                }
+
+                /** News waits while the microphone is open or something is being read or checked. */
+                function news(text) {
+                    held.push(text);
+                    flushNews();
+                }
+                function flushNews() {
+                    if (!held.length || mode !== 'idle' || speaking || $('menu').open) return;
+                    say(held.splice(0).join(' '));
+                }
+
+                /* ---------- Drawing ---------- */
+                const nameOf = (m) => (m.from === 'me' ? 'You' : m.from);
+
+                function personButton(p) {
+                    const last = p.messages.at(-1);
+                    const button = el(
+                        'button',
+                        { className: 'person', onclick: () => open(p) },
+                        el('b', { textContent: p.name }),
+                        p.unread
+                            ? el('span', { className: 'new', textContent: `${p.unread} new` })
+                            : el('span', { textContent: clock(last.at) }),
+                        el('span', {
+                            className: 'last',
+                            textContent: last.gone
+                                ? 'Message taken back'
+                                : (last.from === 'me' ? 'You: ' : '') + last.text,
+                        }),
+                    );
+                    button.dataset.name = p.name;
+                    if (p === current) button.setAttribute('aria-current', 'true');
+                    return button;
+                }
+
+                function drawPeople() {
+                    const q = $('find').value.toLowerCase().replace(/[\s_]/g, '');
+                    const shown = people.filter((p) =>
+                        p.name.toLowerCase().replace(/_/g, '').includes(q),
+                    );
+                    shown.sort((a, b) => b.messages.at(-1).at - a.messages.at(-1).at);
+                    const focused = document.activeElement?.dataset?.name;
+                    $('list').replaceChildren(...shown.map((p) => el('li', {}, personButton(p))));
+                    if (!shown.length)
+                        $('list').append(
+                            el('li', { className: 'empty', textContent: 'Nobody by that name.' }),
+                        );
+                    rove($('list'), '.person', '[aria-current]');
+                    if (focused)
+                        [...$('list').querySelectorAll('.person')]
+                            .find((b) => b.dataset.name === focused)
+                            ?.focus();
+                    const waiting = people
+                        .filter((p) => p !== current)
+                        .reduce((n, p) => n + p.unread, 0);
+                    $('back').textContent = waiting ? `Chats, ${waiting} new` : 'Chats';
+                }
+
+                function drawLog({ stick = true } = {}) {
+                    const log = $('log');
+                    const focused = document.activeElement?.dataset?.msg;
+                    const rows = [el('li', { className: 'mark', textContent: 'Today' })];
+                    const lastMine = current.messages.findLast((m) => m.from === 'me');
+                    let previous = null;
+                    for (const m of current.messages) {
+                        if (m.id === freshFrom) {
+                            rows.push(
+                                el(
+                                    'li',
+                                    { className: 'mark fresh' },
+                                    el('span', { textContent: 'New' }),
+                                ),
+                            );
+                            previous = null;
+                        }
+                        const text = m.gone ? 'You took this message back.' : m.text;
+                        const line = el(
+                            'button',
+                            { className: 'line' },
+                            el('b', {
+                                className: previous === m.from ? 'same' : '',
+                                textContent: nameOf(m),
+                            }),
+                            el('span', { className: 'text', textContent: text }),
+                            el('time', { textContent: clock(m.at) }),
+                        );
+                        line.dataset.msg = m.id;
+                        line.onclick = () =>
+                            line.classList.contains('reading')
+                                ? hush()
+                                : say(`${nameOf(m)}: ${text}`, {
+                                      line,
+                                      offset: nameOf(m).length + 2,
+                                  });
+                        const item = el('li', { className: m.from === 'me' ? 'mine' : '' }, line);
+                        if (m === lastMine && m.fresh) {
+                            const back = el('button', {
+                                className: 'key',
+                                textContent: m.gone ? 'Put it back' : 'Take it back',
+                            });
+                            back.onclick = () => {
+                                m.gone = !m.gone;
+                                drawLog();
+                                drawPeople();
+                                $('log').querySelector('.undo button')?.focus();
+                                say(
+                                    m.gone
+                                        ? 'Taken back. The message is gone for both of you.'
+                                        : 'Put back.',
+                                );
+                            };
+                            item.append(el('div', { className: 'undo' }, back));
+                        }
+                        rows.push(item);
+                        previous = m.from;
+                    }
+                    log.replaceChildren(...rows);
+                    rove(log, '.line', null);
+                    if (focused)
+                        log.querySelector(`[data-msg="${focused}"]`)?.focus({
+                            preventScroll: true,
+                        });
+                    if (stick) toEnd();
+                }
+                function toEnd() {
+                    if ($('screen').classList.contains('flow')) {
+                        if ($('app').dataset.pane === 'chat')
+                            $('slab').scrollIntoView({ block: 'end' });
+                    } else $('log').scrollTop = $('log').scrollHeight;
+                }
+
+                /** One Tab stop per list; arrows, Home and End move inside it. */
+                function rove(list, selector, preferred) {
+                    const items = [...list.querySelectorAll(selector)];
+                    const start =
+                        (preferred && items.find((i) => i.matches(preferred))) ||
+                        (preferred ? items[0] : items.at(-1));
+                    items.forEach((i) => (i.tabIndex = i === start ? 0 : -1));
+                    list.onkeydown = (e) => {
+                        const at = items.indexOf(document.activeElement);
+                        if (at < 0) return;
+                        const to = {
+                            ArrowDown: at + 1,
+                            ArrowUp: at - 1,
+                            Home: 0,
+                            End: items.length - 1,
+                        }[e.key];
+                        if (to === undefined) return;
+                        e.preventDefault();
+                        const next = items[Math.max(0, Math.min(items.length - 1, to))];
+                        items.forEach((i) => (i.tabIndex = i === next ? 0 : -1));
+                        next.focus();
+                    };
+                }
+
+                /** Leaves the slab without losing words: a recording becomes the text draft of its chat. */
+                function park() {
+                    const words =
+                        mode === 'listening'
+                            ? added + $('heard').textContent || redo
+                            : mode === 'review'
+                              ? spokenDraft
+                              : '';
+                    const to = recipient;
+                    setMode('idle');
+                    if (!words) return '';
+                    to.draft = [to.draft, words].filter(Boolean).join(' ');
+                    if (to === current) $('text').value = to.draft;
+                    return `Your unsent message to ${to.name} is kept as text. `;
+                }
+
+                function open(p, { quiet = false } = {}) {
+                    if (current) current.draft = $('text').value;
+                    const kept = park();
+                    $('restore').hidden = true;
+                    current = p;
+                    const count = p.unread;
+                    freshFrom = count ? p.messages.at(-count).id : null;
+                    p.unread = 0;
+                    $('text').value = p.draft;
+                    $('textlabel').textContent = `Message to ${p.name}`;
+                    $('who').textContent = p.name;
+                    $('presence').textContent = p.online ? 'Online' : 'Offline';
+                    $('presence').classList.toggle('on', p.online);
+                    $('app').dataset.pane = 'chat';
+                    drawPeople();
+                    drawLog();
+                    const summary = `${kept}Chat with ${p.name}. ${count ? `${count} new.` : 'Nothing new.'}`;
+                    if (quiet) {
+                        lastSaid = summary;
+                        $('caption').textContent = summary;
+                    } else {
+                        $('who').focus({ preventScroll: true });
+                        say(summary, {
+                            reader: `${kept}${count ? `${count} new.` : 'Nothing new.'}`,
+                        });
+                    }
+                }
+
+                /* ---------- The slab ---------- */
+                let tick = null;
+                for (let i = 0; i < 160; i++) $('dots').append(el('i'));
+                function setMode(next) {
+                    clearInterval(tick);
+                    mode = next;
+                    for (const id of ['idle', 'listening', 'review', 'trouble'])
+                        $(id).hidden = id !== next;
+                    $('said').hidden = next === 'listening';
+                    $('slab').classList.toggle('checking', next === 'review' || next === 'trouble');
+                    $('slab').classList.toggle('live', next === 'listening');
+                    fit();
+                    if (next === 'idle') setTimeout(flushNews, 400);
+                }
+
+                const SAMPLES = [
+                    'Yes, bus 12 works. See you at the bakery door.',
+                    'I can do that. Give me ten minutes.',
+                    'Sounds good, talk to you tonight.',
+                ];
+                let sample = 0;
+                let added = ''; // what a new recording is added to
+                let redo = ''; // the earlier take, while recording a new one
+
+                function listen({ add = false } = {}) {
+                    hush();
+                    added = add ? `${spokenDraft} ` : '';
+                    redo = mode === 'review' ? spokenDraft : '';
+                    $('restore').hidden = true;
+                    $('app').dataset.pane = 'chat';
+                    recipient = mode === 'review' ? recipient : current;
+                    if (blocked)
+                        return trouble(
+                            'HearChat can’t use the microphone',
+                            'Allow the microphone next to the address at the top of your browser, then try again.',
+                        );
+                    setMode('listening');
+                    $('lhead').textContent = `Listening. Message to ${recipient.name}`;
+                    $('heard').textContent = '';
+                    $('lhead').focus();
+                    const words = silence ? [] : SAMPLES[sample++ % SAMPLES.length].split(' ');
+                    const bars = [...$('dots').children];
+                    let step = 0,
+                        idleFor = 0;
+                    tick = setInterval(() => {
+                        step++;
+                        const loud = words.length > 0;
+                        if (!calm.matches)
+                            bars.forEach((b, i) => {
+                                const wave =
+                                    Math.abs(
+                                        Math.sin(i * 0.35 + step * 0.8) *
+                                            Math.sin(i * 0.11 - step * 0.3),
+                                    ) +
+                                    Math.random() * 0.25;
+                                b.style.height = `${12 * (loud ? 1 + Math.min(4, Math.floor(wave * 4.4)) : 1)}px`;
+                            });
+                        if (step % 2) return;
+                        if (words.length)
+                            $('heard').textContent +=
+                                ($('heard').textContent ? ' ' : '') + words.shift();
+                        else if (++idleFor > 9) finishListening();
+                    }, 150);
+                }
+
+                function finishListening() {
+                    spokenDraft = $('heard').textContent;
+                    if (!spokenDraft && redo) {
+                        silence = false;
+                        return check(
+                            redo,
+                            'Nothing was heard, so your earlier message is still here. ',
+                        );
+                    }
+                    if (!spokenDraft) {
+                        silence = false;
+                        return trouble(
+                            'Nothing was heard',
+                            'The microphone works, but no words came through. Try again a little closer to it.',
+                        );
+                    }
+                    check(added + spokenDraft);
+                }
+
+                function check(text, note = '') {
+                    spokenDraft = text;
+                    setMode('review');
+                    $('rhead').textContent = `Send this to ${recipient.name}?`;
+                    $('draft').textContent = spokenDraft;
+                    $('rhead').focus(); // not on Send, so one press too many cannot send it
+                    say(`${note}Your message to ${recipient.name}: ${spokenDraft} Send it?`, {
+                        reader: note + spokenDraft,
+                    });
+                }
+
+                function trouble(title, fix) {
+                    setMode('trouble');
+                    $('thead').textContent = title;
+                    $('fix').textContent = fix;
+                    $('thead').focus();
+                    say(`${title}. ${fix}`, { reader: fix });
+                }
+
+                function post(to, text) {
+                    if (offline) return false;
+                    to.messages.forEach((m) => (m.fresh = false));
+                    to.messages.push({ ...msg('me', text), fresh: true });
+                    freshFrom = null;
+                    drawPeople();
+                    if (to === current) drawLog();
+                    return true;
+                }
+                const NOT_SENT =
+                    'Not sent, because the connection is lost. Your text is still in the message box.';
+
+                $('speak').onclick = () => listen();
+                $('again').onclick = () => listen();
+                $('retry').onclick = () => listen();
+                $('more').onclick = () => listen({ add: true });
+                $('done').onclick = finishListening;
+                $('send').onclick = () => {
+                    const ok = post(recipient, spokenDraft);
+                    setMode('idle');
+                    if (!ok) {
+                        $('text').value = spokenDraft;
+                        $('text').focus();
+                        say(NOT_SENT);
+                        return;
+                    }
+                    $('speak').focus();
+                    say(`Sent to ${recipient.name}.`);
+                };
+                $('edit').onclick = () => {
+                    setMode('idle');
+                    $('text').value = spokenDraft;
+                    $('text').focus();
+                    say('Your message is in the message box. Press Enter to send it.');
+                };
+                $('restore').onclick = () => {
+                    $('restore').hidden = true;
+                    check(spokenDraft);
+                };
+                $('type').onclick = () => {
+                    setMode('idle');
+                    $('text').focus();
+                };
+                function cancel() {
+                    const was = mode;
+                    if (was === 'listening' && redo)
+                        return check(redo, 'Stopped. Your earlier message is still here. ');
+                    if (was === 'listening') spokenDraft = $('heard').textContent;
+                    setMode('idle');
+                    $('restore').hidden = was === 'trouble' || !spokenDraft;
+                    $('speak').focus();
+                    say(
+                        was === 'review'
+                            ? 'Discarded. Nothing was sent.'
+                            : 'Stopped. Nothing was sent.',
+                    );
+                }
+                for (const b of document.querySelectorAll('[data-cancel]')) b.onclick = cancel;
+                $('write').onsubmit = (e) => {
+                    e.preventDefault();
+                    const text = $('text').value.trim();
+                    if (!text) {
+                        $('text').focus();
+                        say('The message box is empty. Type something first.');
+                        return;
+                    }
+                    if (!post(current, text)) {
+                        say(NOT_SENT);
+                        return;
+                    }
+                    $('text').value = '';
+                    say(`Sent to ${current.name}.`);
+                };
+                $('repeat').onclick = () => (speaking ? hush() : say(lastSaid));
+                $('find').oninput = drawPeople;
+                $('back').onclick = () => {
+                    $('app').dataset.pane = 'list';
+                    document.querySelector('.person[aria-current]')?.focus();
+                };
+
+                /* ---------- Commands ---------- */
+                const COMMANDS = [
+                    [
+                        'Reply',
+                        'Speak a message to the person you are chatting with',
+                        () => {
+                            closeMenu();
+                            listen();
+                        },
+                    ],
+                    [
+                        'Unread',
+                        'Hear who has written to you',
+                        () => {
+                            closeMenu();
+                            const waiting = people.filter((p) => p.unread);
+                            say(
+                                waiting.length
+                                    ? waiting
+                                          .map((p) => `${p.unread} new from ${p.name}.`)
+                                          .join(' ')
+                                    : 'No unread messages.',
+                            );
+                        },
+                    ],
+                    [
+                        'Who',
+                        'Hear who you are chatting with',
+                        () => {
+                            closeMenu();
+                            say(
+                                `You are chatting with ${current.name}, who is ${current.online ? 'online' : 'offline'}.`,
+                            );
+                        },
+                    ],
+                    [
+                        'Navigate',
+                        'Open a chat with someone else',
+                        () =>
+                            step(
+                                'Who do you want to chat with?',
+                                'Say a name, or press one.',
+                                people.map((p) => [
+                                    p.name,
+                                    p.online ? 'Online' : 'Offline',
+                                    () => {
+                                        closeMenu();
+                                        open(p);
+                                    },
+                                ]),
+                            ),
+                    ],
+                    [
+                        'Message',
+                        'Hear the latest messages in this chat',
+                        () =>
+                            step(
+                                'How many messages?',
+                                'Say a number from 1 to 10, or press one.',
+                                [1, 3, 5, 10].map((n) => [
+                                    String(n),
+                                    n === 1 ? 'The latest message' : `The latest ${n} messages`,
+                                    () => {
+                                        closeMenu();
+                                        say(
+                                            current.messages
+                                                .slice(-n)
+                                                .map(
+                                                    (m) =>
+                                                        `${nameOf(m)}: ${m.gone ? 'Message taken back.' : m.text}`,
+                                                )
+                                                .join(' '),
+                                        );
+                                    },
+                                ]),
+                            ),
+                    ],
+                ];
+                function step(title, hint, rows) {
+                    $('mhead').textContent = title;
+                    $('mhint').textContent = hint;
+                    $('mlist').replaceChildren(
+                        ...rows.map(([word, what, run]) =>
+                            el(
+                                'li',
+                                {},
+                                el(
+                                    'button',
+                                    { onclick: run },
+                                    el('b', { textContent: word }),
+                                    el('span', { textContent: what }),
+                                ),
+                            ),
+                        ),
+                    );
+                    $('mhead').focus();
+                    say(`${title}${/\W$/.test(title) ? '' : '.'} ${hint}`, { reader: hint });
+                }
+                function openMenu() {
+                    if ($('menu').open || $('app').hidden || mode === 'listening') return;
+                    hush();
+                    $('menu').showModal();
+                    $('menu').append($('live')); // everything outside a modal is silent to screen readers
+                    step(
+                        'Say a command',
+                        'Listening. Say one of these words, or press it.',
+                        COMMANDS,
+                    );
+                }
+                function closeMenu() {
+                    hush();
+                    $('menu').close(); // also returns focus to where it was
+                    document.body.append($('live'));
+                    setTimeout(flushNews, 400);
+                }
+                $('menu').oncancel = (e) => {
+                    e.preventDefault();
+                    closeMenu();
+                };
+                $('commands').onclick = openMenu;
+                $('mclose').onclick = closeMenu;
+
+                addEventListener('keydown', (e) => {
+                    if (e.altKey && !e.ctrlKey && !e.metaKey && !$('app').hidden && !e.repeat) {
+                        const run = {
+                            KeyV: openMenu,
+                            KeyM: () => {
+                                if ($('menu').open) closeMenu();
+                                if (mode === 'review')
+                                    say(
+                                        'Finish this message first. Send it, say it again, or discard it.',
+                                    );
+                                else if (mode !== 'listening') listen();
+                            },
+                            KeyR: () => mode !== 'listening' && say(lastSaid),
+                        }[e.code];
+                        if (run) {
+                            e.preventDefault();
+                            run();
+                        }
+                    } else if (e.key === 'Escape' && !$('menu').open) {
+                        if (mode === 'listening' || mode === 'trouble') cancel();
+                        else hush();
+                    }
+                });
+
+                // Touch: hold the conversation for one second, as in the current app.
+                let hold = null;
+                document.querySelector('.chat').addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'touch') hold = setTimeout(openMenu, 1000);
+                });
+                for (const type of ['pointerup', 'pointercancel', 'pointermove'])
+                    addEventListener(type, (e) => {
+                        if (type !== 'pointermove' || Math.hypot(e.movementX, e.movementY) > 6)
+                            clearTimeout(hold);
+                    });
+
+                /* ---------- Other screens ---------- */
+                function go(view) {
+                    hush();
+                    if (current) current.draft = $('text').value;
+                    const kept = park();
+                    for (const id of ['app', 'settings', 'join']) $(id).hidden = id !== view;
+                    document.querySelector('.skip').hidden = view !== 'app';
+                    if (view === 'app') $('who').focus();
+                    else $(view).querySelector('h2').focus();
+                    if (kept) say(kept);
+                    fit();
+                }
+                for (const b of document.querySelectorAll('[data-go]'))
+                    b.onclick = () => go(b.dataset.go);
+                $('signin').onsubmit = (e) => {
+                    e.preventDefault();
+                    const name = $('name').value.trim();
+                    const problem = !name
+                        ? 'Type a username first.'
+                        : name.length < 2
+                          ? 'That name is too short. Use at least 2 characters.'
+                          : name.length > 20
+                            ? 'That name is too long. Use at most 20 characters.'
+                            : /\W/.test(name)
+                              ? 'Use only letters, numbers and underscores.'
+                              : '';
+                    $('nameerror').hidden = !problem;
+                    $('nameerror').textContent = problem;
+                    $('name').setAttribute('aria-invalid', String(Boolean(problem)));
+                    if (problem) {
+                        $('name').focus();
+                        say(problem);
+                        return;
+                    }
+                    $('me').textContent = name;
+                    go('app');
+                    say(`Signed in as ${name}. Chat with ${current.name}.`);
+                };
+
+                function applyPrefs() {
+                    const root = document.documentElement;
+                    root.dataset.size = prefs.size;
+                    root.dataset.theme =
+                        prefs.theme === 'auto'
+                            ? darkDevice.matches
+                                ? 'dark'
+                                : 'light'
+                            : prefs.theme;
+                    for (const [k, v] of Object.entries(prefs)) {
+                        const input = document.querySelector(`#prefs [name="${k}"][value="${v}"]`);
+                        if (input) input.checked = true;
+                    }
+                    fit();
+                }
+                $('prefs').onchange = (e) => {
+                    prefs[e.target.name] = e.target.value;
+                    try {
+                        localStorage.setItem('hc-prefs', JSON.stringify(prefs));
+                    } catch {
+                        /* private window */
+                    }
+                    applyPrefs();
+                    say(
+                        `${e.target.closest('fieldset').querySelector('legend').textContent}: ${e.target.parentElement.textContent.trim()}.`,
+                    );
+                };
+                darkDevice.onchange = applyPrefs;
+
+                /* ---------- Mockup controls ---------- */
+                function arrive(p, text) {
+                    const nearEnd =
+                        $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 80;
+                    p.messages.push(msg(p.name, text));
+                    if (p === current) {
+                        drawLog({ stick: nearEnd });
+                        drawPeople();
+                        news(`${p.name} said: ${text}`);
+                    } else {
+                        p.unread++;
+                        drawPeople();
+                        news(`New message from ${p.name}.`);
+                    }
+                }
+                const LAB = {
+                    here: () => arrive(people[0], 'Great. I will bring your umbrella too.'),
+                    other: () => arrive(people[3], 'Are you coming on Friday?'),
+                    drop: () => {
+                        offline = !offline;
+                        $('offline').hidden = !offline;
+                        const stale = held.indexOf('Connection lost. Reconnecting.');
+                        if (stale >= 0) {
+                            held.splice(stale, 1);
+                            return;
+                        }
+                        news(offline ? 'Connection lost. Reconnecting.' : 'Connected again.');
+                    },
+                    blocked: () => {
+                        blocked = !blocked;
+                        say(
+                            blocked ? 'Mockup: microphone blocked.' : 'Mockup: microphone allowed.',
+                        );
+                    },
+                    silence: () => {
+                        silence = true;
+                        say('Mockup: the next recording will hear nothing.');
+                    },
+                    join: () => go('join'),
+                };
+                for (const b of document.querySelectorAll('[data-lab]'))
+                    b.onclick = () => LAB[b.dataset.lab]();
+
+                /* When the slab would cover too much, for example at 400% zoom, the page scrolls as one. */
+                $('log').addEventListener('scroll', () => {
+                    atEnd = $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 80;
+                });
+                function fit() {
+                    const flow = !$('app').hidden && $('slab').offsetHeight > innerHeight * 0.45;
+                    if (flow !== $('screen').classList.contains('flow')) {
+                        $('screen').classList.toggle('flow', flow);
+                        toEnd();
+                    } else if (!flow && atEnd) toEnd();
+                }
+                const watch = new ResizeObserver(fit);
+                watch.observe($('slab'));
+                addEventListener('resize', fit);
+
+                applyPrefs();
+                open(current, { quiet: true });
+                fit();
+            }
+        </script>
+    </body>
+</html>

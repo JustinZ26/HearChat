@@ -1,0 +1,45 @@
+/* Sign-in form */
+.join {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    gap: 0.7rem;
+    padding: 1.5rem;
+    background: var(--side);
+}
+.join h2 {
+    font-size: 1.8rem;
+}
+.join input {
+    min-height: 3.2rem;
+    padding: 0 1rem;
+    border: 1px solid var(--edge);
+    border-radius: 0.6rem;
+    background: var(--side);
+    font-size: 1.2rem;
+}
+.join button {
+    min-height: 2.9rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--edge);
+    border-radius: 0.6rem;
+    background: var(--side);
+    font-weight: 600;
+}
+.join button {
+    background: var(--brand);
+    color: #fff;
+}
+.join p {
+    max-width: 24rem;
+    color: var(--muted);
+}
+.join .bad {
+    color: var(--danger);
+    font-weight: 600;
+}
+.join input[aria-invalid='true'] {
+    border: 2px solid var(--danger);
+}

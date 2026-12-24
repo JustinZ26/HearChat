@@ -4,123 +4,253 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>HearChat</title>
-        <link rel="stylesheet" href="styles/main.css" />
         <link
             rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+            href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap"
         />
+        <link rel="stylesheet" href="styles/main.css" />
     </head>
     <body>
-        <div class="chat-container">
-            <!-- Sidebar -->
-            <nav class="sidebar" aria-label="Chats and profile">
-                <button
-                    class="action-btn chats-toggle"
-                    aria-label="Chats"
-                    aria-expanded="false"
-                    aria-controls="contacts"
-                >
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="logo">
-                    <h2>HearChat</h2>
-                </div>
-                <div class="user-profile">
-                    <div class="avatar">
-                        <img src="assets/icon-dummy.png" alt="User Avatar" />
-                    </div>
-                    <div class="status online"></div>
-                    <div class="user-info">
-                        <h3>Jhansen</h3>
-                        <p>Active Now</p>
-                    </div>
-                    <a href="settings.html" class="settings-btn" aria-label="Settings">
-                        <i class="fas fa-cog"></i>
-                    </a>
-                </div>
-                <div class="contacts" id="contacts">
-                    <h3>Chats</h3>
-                    <div class="search-box">
-                        <i class="fas fa-search"></i>
-                        <input type="text" placeholder="Search..." aria-label="Search chats" />
-                    </div>
-                    <ul class="contact-list" role="list">
-                        <!-- automatic rendering -->
-                    </ul>
-                </div>
-            </nav>
+        <div class="screen">
+            <p class="connection-status" hidden>Connection lost. Reconnecting.</p>
+            <p class="page-error" role="alert" hidden></p>
 
-            <!-- Chat Main Area -->
-            <main class="chat-main">
-                <div class="chat-header">
-                    <div class="chat-contact-info">
-                        <div class="contact-avatar">
-                            <img src="assets/icon-dummy.png" alt="Contact Avatar" />
-                            <span class="status online"></span>
+            <div class="app" data-view="list">
+                <nav class="side" aria-label="Chats">
+                    <div class="top">
+                        <h1>HearChat</h1>
+                        <button
+                            class="round"
+                            data-action="say"
+                            data-phrase="settings"
+                            aria-label="Settings"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+                                <circle cx="16" cy="7" r="2.6" />
+                                <circle cx="8" cy="17" r="2.6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="find">
+                        <input
+                            type="search"
+                            placeholder="Search"
+                            aria-label="Search people"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <p class="search-status visually-hidden" role="status"></p>
+                    <p class="people-notice" hidden></p>
+                    <p id="people-hint" class="visually-hidden">
+                        Use the up and down arrow keys to move between people, and Enter to open a
+                        chat.
+                    </p>
+                    <ul
+                        class="people-list"
+                        role="list"
+                        aria-label="People"
+                        aria-describedby="people-hint"
+                    ></ul>
+                </nav>
+
+                <main class="chat">
+                    <div class="top chat-top" hidden>
+                        <button
+                            class="round back"
+                            data-action="say"
+                            data-phrase="go back"
+                            aria-label="Back to chats"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M15 5l-7 7 7 7" />
+                            </svg>
+                        </button>
+                        <span class="face" aria-hidden="true"></span>
+                        <div>
+                            <h2 class="chat-name" tabindex="-1"></h2>
+                            <p class="chat-presence"></p>
                         </div>
-                        <div class="contact-info">
-                            <h4 tabindex="-1">Erlangga</h4>
-                            <p>Online</p>
+                    </div>
+                    <button class="older" data-action="load-older" hidden>
+                        Show older messages
+                    </button>
+                    <p id="messages-hint" class="visually-hidden">
+                        Use the up and down arrow keys to move between messages, and Enter to hear
+                        one.
+                    </p>
+                    <ul class="messages" role="list" aria-describedby="messages-hint" hidden></ul>
+                    <form class="compose" hidden>
+                        <input
+                            type="text"
+                            placeholder="Message"
+                            aria-label="Message"
+                            autocomplete="off"
+                            maxlength="2000"
+                        />
+                        <button class="round" aria-label="Speak a message">
+                            <svg class="icon-mic" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="3" width="6" height="11" rx="3" />
+                                <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+                            </svg>
+                            <svg class="icon-send" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 12l16-7-6 15-3-6z" />
+                            </svg>
+                        </button>
+                    </form>
+                    <p class="none">Choose a chat, or say a name.</p>
+                </main>
+
+                <section class="voice" data-state="off" aria-label="Voice">
+                    <button
+                        class="round"
+                        data-action="talk"
+                        aria-label="Talk to HearChat"
+                        aria-keyshortcuts="Alt+V"
+                        title="Talk to HearChat (Alt+V)"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="9" y="3" width="6" height="11" rx="3" />
+                            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+                        </svg>
+                    </button>
+                    <div>
+                        <b
+                            ><span class="voice-status">Voice is off</span
+                            ><span class="wave" aria-hidden="true"
+                                ><i></i><i></i><i></i><i></i></span
+                        ></b>
+                        <p class="voice-words"></p>
+                    </div>
+                </section>
+
+                <div class="sheet" role="region" aria-label="Settings" hidden>
+                    <div class="top">
+                        <button
+                            class="round"
+                            data-action="say"
+                            data-phrase="go back"
+                            aria-label="Close settings"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M15 5l-7 7 7 7" />
+                            </svg>
+                        </button>
+                        <h2>Settings</h2>
+                    </div>
+                    <div class="me">
+                        <span class="face" aria-hidden="true"></span>
+                        <div>
+                            <b class="my-name"></b>
+                            <p>Signed in</p>
                         </div>
                     </div>
-                    <div class="chat-actions">
-                        <button
-                            class="action-btn"
-                            data-action="voice-command"
-                            aria-label="Voice command"
-                            aria-keyshortcuts="Alt+V"
-                            title="Voice command (Alt+V)"
-                        >
-                            <i class="fas fa-microphone-lines"></i>
-                        </button>
-                        <button class="action-btn" data-action="call" aria-label="Voice call">
-                            <i class="fas fa-phone"></i>
-                        </button>
-                        <button class="action-btn" data-action="video-call" aria-label="Video call">
-                            <i class="fas fa-video"></i>
-                        </button>
-                        <button
-                            class="action-btn"
-                            data-action="contact-info"
-                            aria-label="Contact info"
-                        >
-                            <i class="fas fa-info-circle"></i>
-                        </button>
+                    <div class="set gap">
+                        <div><b>Voice speed</b><small>Say “faster”, “slower”</small></div>
+                        <div class="step" role="group" aria-label="Voice speed">
+                            <button data-action="say" data-phrase="slower" aria-label="Slower">
+                                −</button
+                            ><output data-value="speed"></output
+                            ><button data-action="say" data-phrase="faster" aria-label="Faster">
+                                +
+                            </button>
+                        </div>
                     </div>
+                    <div class="set">
+                        <div><b>Voice volume</b><small>Say “louder”, “quieter”</small></div>
+                        <div class="step" role="group" aria-label="Voice volume">
+                            <button data-action="say" data-phrase="quieter" aria-label="Quieter">
+                                −</button
+                            ><output data-value="volume"></output
+                            ><button data-action="say" data-phrase="louder" aria-label="Louder">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <div class="set">
+                        <div>
+                            <b>Speak out loud</b
+                            ><small>Say “mute” if you use a screen reader</small>
+                        </div>
+                        <button
+                            class="switch"
+                            role="switch"
+                            data-action="say"
+                            data-switch="spoken"
+                            aria-label="Speak out loud"
+                        ></button>
+                    </div>
+                    <div class="set gap">
+                        <div><b>Text size</b><small>Say “bigger text”</small></div>
+                        <div class="step" role="group" aria-label="Text size">
+                            <button
+                                data-action="say"
+                                data-phrase="smaller text"
+                                aria-label="Smaller text"
+                            >
+                                −</button
+                            ><output data-value="size"></output
+                            ><button
+                                data-action="say"
+                                data-phrase="bigger text"
+                                aria-label="Bigger text"
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <div class="set">
+                        <div><b>Dark mode</b><small>Say “dark mode”, “light mode”</small></div>
+                        <button
+                            class="switch"
+                            role="switch"
+                            data-action="say"
+                            data-switch="theme"
+                            aria-label="Dark mode"
+                        ></button>
+                    </div>
+                    <button class="set gap" data-action="say" data-phrase="help">
+                        What can I say?
+                    </button>
+                    <button class="set" data-action="say" data-phrase="stop listening">
+                        Stop listening
+                    </button>
+                    <button class="set out" data-action="say" data-phrase="log out">Log out</button>
                 </div>
-                <p id="messages-hint" class="visually-hidden">
-                    Use the up and down arrow keys to move between messages, and Enter to hear one.
-                </p>
-                <ul class="chat-messages" role="list" aria-describedby="messages-hint">
-                    <!-- automatic rendering -->
-                </ul>
-                <div class="chat-input">
-                    <div class="input-actions">
-                        <button class="action-btn" data-action="attach" aria-label="Attach file">
-                            <i class="fas fa-paperclip"></i>
-                        </button>
-                        <button class="action-btn" data-action="image" aria-label="Send image">
-                            <i class="fas fa-image"></i>
-                        </button>
-                    </div>
-                    <div class="message-input">
-                        <input type="text" placeholder="Type a message..." aria-label="Message" />
-                    </div>
-                    <div class="send-actions">
-                        <button
-                            class="action-btn"
-                            data-action="dictate"
-                            aria-label="Dictate message"
-                        >
-                            <i class="fas fa-microphone"></i>
-                        </button>
-                        <button class="send-btn" data-action="send" aria-label="Send message">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
-                </div>
-            </main>
+
+                <form class="join" novalidate hidden>
+                    <h2>What is your name?</h2>
+                    <label for="username">Say it, or type a username</label>
+                    <input
+                        id="username"
+                        type="text"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        aria-describedby="username-error username-hint"
+                    />
+                    <p id="username-error" class="bad" hidden></p>
+                    <button>Join</button>
+                    <p id="username-hint">
+                        2 to 20 letters, numbers or underscores. There is no password, so anyone can
+                        use any name.
+                    </p>
+                </form>
+
+                <button class="cover" data-action="begin">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+                    </svg>
+                    <strong>Tap anywhere or press any key</strong>
+                    <span
+                        >HearChat will talk to you and listen. After that you only need your
+                        voice.</span
+                    >
+                </button>
+            </div>
         </div>
+        <div class="live visually-hidden" aria-live="polite"></div>
         <script type="module" src="js/pages/chat.js"></script>
     </body>
 </html>

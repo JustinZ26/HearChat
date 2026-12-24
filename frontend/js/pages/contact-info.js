@@ -27,12 +27,10 @@ onAction('mute', (button) => {
 });
 
 async function showContactDetails() {
-    const { contacts } = await dataSource.getAllData();
-    const contact = contacts.find((c) => c.name === contactName);
-    if (!contact) return;
-    document.querySelector('.profile-status').textContent =
-        contact.status[0].toUpperCase() + contact.status.slice(1);
-    document.querySelector('.contact-profile .profile-avatar img').src = contact.avatar;
+    const people = await dataSource.getPeople();
+    const person = people.find((p) => p.username === contactName);
+    if (!person) return;
+    document.querySelector('.profile-status').textContent = person.online ? 'Online' : 'Offline';
 }
 
 showContactDetails().catch(console.error);

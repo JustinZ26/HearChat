@@ -1,27 +1,39 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contactLabel, messageLabel } from '../frontend/js/chat/labels.js';
+import { messageLabel, personLabel, resultsLabel } from '../frontend/js/chat/labels.js';
 import { targetIndex } from '../frontend/js/shared/roving-focus.js';
 
-test('contactLabel includes what is otherwise only shown visually', () => {
-    const contact = {
-        name: 'Kelra',
-        status: 'offline',
-        unread: 2,
-        lastMessage: 'hello',
-        time: '6:07 PM',
+test('personLabel includes what is otherwise only shown visually', () => {
+    const lastMessage = {
+        from: 'Kelra',
+        text: 'hello',
+        sentAt: new Date(2020, 2, 5, 18, 7).toISOString(),
     };
+    const person = { username: 'Kelra', online: false, unread: 2, lastMessage };
     assert.equal(
-        contactLabel(contact),
-        'Kelra, offline, 2 unread messages, last message at 6:07 PM: hello',
+        personLabel(person),
+        'Kelra, offline, 2 unread messages, last message, Mar 5, 2020: hello',
     );
-    assert.equal(contactLabel({ ...contact, unread: 0, lastMessage: '' }), 'Kelra, offline');
+    assert.match(
+        personLabel({ ...person, lastMessage: { ...lastMessage, from: 'Alex' } }),
+        /last message from you, /,
+    );
+    assert.equal(
+        personLabel({ ...person, online: true, unread: 0, lastMessage: null }),
+        'Kelra, online',
+    );
 });
 
 test('messageLabel says who sent the message', () => {
-    const message = { from: 'me', text: 'hi', time: '1:00 PM' };
-    assert.equal(messageLabel(message, 'Kelra'), 'You said: hi, 1:00 PM');
-    assert.equal(messageLabel({ ...message, from: 'them' }, 'Kelra'), 'Kelra said: hi, 1:00 PM');
+    const message = { from: 'Alex', text: 'hi', sentAt: new Date(2020, 2, 5, 13).toISOString() };
+    assert.equal(messageLabel(message, 'Kelra'), 'You said: hi, Mar 5, 2020, 1:00 PM');
+    assert.match(messageLabel({ ...message, from: 'Kelra' }, 'Kelra'), /^Kelra said: hi/);
+});
+
+test('resultsLabel counts people', () => {
+    assert.equal(resultsLabel(0), 'No people found');
+    assert.equal(resultsLabel(1), '1 person found');
+    assert.equal(resultsLabel(3), '3 people found');
 });
 
 test('targetIndex moves within the list and stops at its ends', () => {

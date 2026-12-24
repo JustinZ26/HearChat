@@ -5,7 +5,12 @@ import { loadConfig } from './config.js';
 try {
     const config = loadConfig();
     const pool = createPool(config.db);
-    await pool.query('SELECT 1').catch((err) => {
+    await pool.query('SELECT token_hash FROM sessions LIMIT 1').catch((err) => {
+        if (err.code === 'ER_NO_SUCH_TABLE') {
+            throw new Error(
+                'The database has an older layout. "npm run db:reset" updates it, but erases local data.',
+            );
+        }
         throw new Error(`Cannot reach MySQL (${err.code}). Run "npm run db:up" first.`);
     });
 

@@ -1,6 +1,8 @@
 # Plan: real messaging
 
-Status: **proposed, not built**. Agreed answers from 2026-12-24 are marked "decided".
+Status: **built**. Agreed answers from 2026-12-24 are marked "decided".
+
+The screens described here were replaced the same day; see [voice-messenger.md](voice-messenger.md). Sign-in and settings are now part of `index.html`, sign-in works by voice, and messages can be taken back. The backend, data and "Adding passwords later" parts still apply.
 
 ## Goal
 

@@ -1,0 +1,2353 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HearChat redesign</title>
+        <meta
+            name="claude:search"
+            content="Working mockup of HearChat, a messaging app that can be used entirely by voice, without seeing the screen. Familiar messenger layout with a chat list and bubbles. It speaks, listens, reads messages, and sends replies after a spoken check."
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            /* Neutral greys and one brand colour. The brand means "you" and "your turn", nothing else. */
+            :root {
+                --brand: #1b48b5;
+                --open: #e4ebfa;
+                --ink: #16181d;
+                --muted: #454a54;
+                --line: #e2e4e9;
+                --edge: #7a808c;
+                --side: #ffffff;
+                --hover: #f3f4f7;
+                --wall: #eef0f3;
+                --theirs: #ffffff;
+                --focus: #16181d;
+                --danger: #a01818;
+                color-scheme: light;
+                font-size: 106.25%;
+            }
+            :root[data-palette='green'] {
+                --brand: #0b5a40;
+                --open: #dcefe7;
+            }
+            :root[data-palette='plum'] {
+                --brand: #76224f;
+                --open: #f6e3ec;
+            }
+            :root[data-theme='dark'] {
+                --open: #26345a;
+                --ink: #f1f2f4;
+                --muted: #c6cad2;
+                --line: #2b2f37;
+                --edge: #868c98;
+                --side: #181a1f;
+                --hover: #22252c;
+                --wall: #0f1114;
+                --theirs: #272b33;
+                --focus: #ffffff;
+                --danger: #ffb4ab;
+                color-scheme: dark;
+            }
+            :root[data-theme='dark'][data-palette='green'] {
+                --open: #173f32;
+            }
+            :root[data-theme='dark'][data-palette='plum'] {
+                --open: #4d2039;
+            }
+            :root[data-size='1'] {
+                font-size: 130%;
+            }
+            :root[data-size='2'] {
+                font-size: 160%;
+            }
+            * {
+                box-sizing: border-box;
+                min-width: 0;
+                margin: 0;
+                padding: 0;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            html,
+            body {
+                height: 100%;
+            }
+            body {
+                font:
+                    400 1rem/1.4 'Atkinson Hyperlegible Next',
+                    'Atkinson Hyperlegible',
+                    Verdana,
+                    sans-serif;
+                color: var(--ink);
+                background: var(--side);
+                overflow-wrap: anywhere;
+            }
+            button,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+            button {
+                cursor: pointer;
+            }
+            ul {
+                list-style: none;
+            }
+            .sr {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+            :focus-visible {
+                outline: 3px solid var(--focus);
+                outline-offset: 2px;
+            }
+            .round {
+                flex: none;
+                display: grid;
+                place-items: center;
+                width: 3rem;
+                height: 3rem;
+                border: 0;
+                border-radius: 50%;
+                background: none;
+            }
+            .round svg {
+                width: 1.5rem;
+                height: 1.5rem;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .round:hover {
+                background: var(--hover);
+            }
+
+            .screen {
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+            }
+            .lab {
+                flex: none;
+                border-bottom: 1px dashed var(--edge);
+                padding: 0.3rem 1rem;
+                font-size: 0.8rem;
+                color: var(--muted);
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.3rem 0.7rem;
+                align-items: center;
+            }
+            .lab form {
+                display: flex;
+                flex-wrap: wrap;
+                flex: 1 1 16rem;
+                gap: 0.4rem;
+                align-items: center;
+            }
+            .lab input {
+                flex: 1 1 9rem;
+                min-height: 2.2rem;
+                padding: 0 0.6rem;
+                border: 1px solid var(--edge);
+                border-radius: 4px;
+                background: var(--side);
+            }
+            .lab select,
+            .lab button {
+                min-height: 2.2rem;
+                padding: 0 0.7rem;
+                border: 1px solid var(--edge);
+                border-radius: 4px;
+                background: var(--side);
+            }
+
+            .app {
+                position: relative;
+                flex: 1;
+                min-height: 0;
+                display: grid;
+                grid-template: minmax(0, 1fr) auto / minmax(0, 23rem) minmax(0, 1fr);
+            }
+            .side {
+                display: flex;
+                flex-direction: column;
+                background: var(--side);
+                border-right: 1px solid var(--line);
+                overflow: hidden;
+            }
+            #live {
+                position: fixed;
+                top: 0;
+            }
+            .side {
+                grid-area: 1 / 1;
+            }
+            .voice {
+                grid-area: 2 / 1;
+            }
+            .top {
+                flex: none;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                min-height: 4rem;
+                padding: 0.5rem 0.6rem 0.5rem 1rem;
+            }
+            .top h1 {
+                flex: 1;
+                font-size: 1.45rem;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+            }
+            .find {
+                position: relative;
+                flex: none;
+                margin: 0 0.8rem 0.6rem;
+            }
+            .find input {
+                width: 100%;
+                min-height: 2.75rem;
+                padding: 0 1rem;
+                border: 1px solid var(--edge);
+                border-radius: 1.4rem;
+                background: var(--side);
+            }
+            #list {
+                flex: 1;
+                overflow-y: auto;
+            }
+            .person {
+                display: grid;
+                grid-template-columns: 3.1rem minmax(0, 1fr) auto;
+                gap: 0 0.8rem;
+                align-items: center;
+                width: 100%;
+                padding: 0.6rem 1rem;
+                border: 0;
+                background: none;
+                text-align: left;
+            }
+            .person:hover {
+                background: var(--hover);
+            }
+            .person[aria-current='true'] {
+                background: var(--open);
+            }
+            .person:focus-visible {
+                outline-offset: -3px;
+            }
+            .face {
+                position: relative;
+                grid-row: 1 / 3;
+                display: grid;
+                place-items: center;
+                width: 3.1rem;
+                height: 3.1rem;
+                border-radius: 50%;
+                color: #fff;
+                font-size: 1.35rem;
+                font-weight: 700;
+            }
+            .face.on::after {
+                content: '';
+                position: absolute;
+                right: 0;
+                bottom: 0;
+                width: 0.95rem;
+                height: 0.95rem;
+                border-radius: 50%;
+                background: #12803c;
+                border: 3px solid var(--side);
+            }
+            .person b {
+                font-weight: 700;
+                font-size: 1.05rem;
+            }
+            .person small {
+                font-size: 0.85rem;
+                color: var(--muted);
+                text-align: right;
+            }
+            .person .last {
+                color: var(--muted);
+                font-size: 0.95rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .count {
+                justify-self: end;
+                min-width: 1.5rem;
+                padding: 0 0.4rem;
+                border-radius: 1rem;
+                background: var(--brand);
+                color: #fff;
+                font-size: 0.85rem;
+                line-height: 1.5rem;
+                font-weight: 700;
+                text-align: center;
+            }
+
+            .chat {
+                position: relative;
+                grid-column: 2;
+                grid-row: 1 / 3;
+                display: flex;
+                flex-direction: column;
+                background: var(--wall);
+                overflow: hidden;
+            }
+            .chat .top {
+                background: var(--side);
+                border-bottom: 1px solid var(--line);
+                padding-left: 1rem;
+            }
+            .chat .face {
+                width: 2.7rem;
+                height: 2.7rem;
+                font-size: 1.15rem;
+            }
+            .chat h2 {
+                font-size: 1.15rem;
+                line-height: 1.2;
+            }
+            .chat .top div {
+                flex: 1;
+            }
+            .chat .top p {
+                font-size: 0.9rem;
+                color: var(--muted);
+            }
+            .back {
+                display: none;
+            }
+            #log {
+                flex: 1;
+                overflow-y: auto;
+                padding: 1rem 5% 1.2rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.2rem;
+            }
+            #log > :first-child {
+                margin-top: auto;
+            }
+            .day {
+                align-self: center;
+                padding: 0.15rem 0.8rem;
+                margin-block: 0.5rem;
+                border-radius: 0.6rem;
+                background: var(--side);
+                color: var(--muted);
+                font-size: 0.85rem;
+            }
+            .msg {
+                max-width: min(80%, 34rem);
+                align-self: flex-start;
+            }
+            .msg.mine {
+                align-self: flex-end;
+            }
+            .msg.turn {
+                margin-top: 0.5rem;
+            }
+            .bubble {
+                display: block;
+                width: 100%;
+                min-height: 2.75rem;
+                padding: 0.5rem 0.75rem 0.4rem;
+                border: 0;
+                border-radius: 0.9rem;
+                background: var(--theirs);
+                text-align: left;
+                box-shadow: 0 1px 1px rgb(0 0 0 / 0.14);
+            }
+            .mine .bubble {
+                background: var(--brand);
+                color: #fff;
+            }
+            .turn .bubble {
+                border-top-left-radius: 0.15rem;
+            }
+            .mine.turn .bubble {
+                border-top-left-radius: 0.9rem;
+                border-top-right-radius: 0.15rem;
+            }
+            .bubble time {
+                float: right;
+                margin: 0.35rem 0 0 0.8rem;
+                font-size: 0.8rem;
+                color: var(--muted);
+            }
+            .mine time {
+                color: #fff;
+            }
+            .bubble.gone {
+                font-style: italic;
+            }
+            .bubble.reading {
+                outline: 3px solid var(--ink);
+                outline-offset: 2px;
+            }
+            .compose {
+                flex: none;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.6rem 0.8rem;
+                background: var(--side);
+                border-top: 1px solid var(--line);
+            }
+            .compose input {
+                flex: 1;
+                min-height: 3rem;
+                padding: 0 1.1rem;
+                border: 1px solid var(--edge);
+                border-radius: 1.5rem;
+                background: var(--side);
+            }
+            .compose .round {
+                background: var(--brand);
+                color: #fff;
+            }
+            .none {
+                margin: auto;
+                max-width: 24rem;
+                padding: 1.5rem;
+                text-align: center;
+                background: var(--side);
+                border-radius: 0.9rem;
+            }
+
+            /* The voice panel sits where Discord keeps its call panel. */
+            .voice {
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                min-height: 6rem;
+                padding: 0.7rem 1rem;
+            }
+            .voice {
+                border-top: 1px solid var(--line);
+                border-right: 1px solid var(--line);
+                background: var(--side);
+                color: var(--ink);
+                --focus: var(--ink);
+            }
+            .voice .round {
+                background: var(--brand);
+                color: #fff;
+            }
+            .voice[data-state='listening'] {
+                color: #fff;
+                --focus: #fff;
+                background: var(--brand);
+            }
+            .voice .round {
+                width: 4rem;
+                height: 4rem;
+            }
+            .voice[data-state='listening'] .round {
+                background: #fff;
+                color: var(--brand);
+            }
+            .voice .round svg {
+                width: 2rem;
+                height: 2rem;
+            }
+            .voice div {
+                flex: 1;
+            }
+            .voice b {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                font-size: 1.05rem;
+            }
+            .voice p {
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 3;
+                overflow: hidden;
+                font-size: 0.95rem;
+                line-height: 1.3;
+            }
+            .wave {
+                display: none;
+                align-items: center;
+                gap: 3px;
+                height: 1rem;
+            }
+            .wave i {
+                width: 3px;
+                height: 30%;
+                background: currentColor;
+                border-radius: 2px;
+            }
+            .voice:is([data-state='listening'], [data-state='speaking']) .wave {
+                display: flex;
+            }
+            @media (prefers-reduced-motion: no-preference) {
+                .wave i {
+                    animation: w 0.9s ease-in-out infinite alternate;
+                }
+                .wave i:nth-child(2) {
+                    animation-delay: -0.5s;
+                }
+                .wave i:nth-child(3) {
+                    animation-delay: -0.2s;
+                }
+                .wave i:nth-child(4) {
+                    animation-delay: -0.7s;
+                }
+            }
+            @keyframes w {
+                to {
+                    height: 100%;
+                }
+            }
+
+            .cover {
+                position: absolute;
+                inset: 0;
+                z-index: 3;
+                width: 100%;
+                border: 0;
+                display: grid;
+                place-content: center;
+                justify-items: center;
+                gap: 1rem;
+                padding: 1.5rem;
+                background: color-mix(in srgb, var(--brand) 94%, transparent);
+                color: #fff;
+                text-align: center;
+                --focus: #fff;
+            }
+            .cover:focus-visible {
+                outline-offset: -8px;
+            }
+            .cover svg {
+                width: 5.5rem;
+                height: 5.5rem;
+                padding: 1.3rem;
+                border-radius: 50%;
+                background: #fff;
+                color: var(--brand);
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+            }
+            .cover strong {
+                font-size: 1.8rem;
+                line-height: 1.15;
+            }
+            .cover span {
+                font-size: 1.1rem;
+                max-width: 26rem;
+            }
+            .join {
+                position: absolute;
+                inset: 0;
+                z-index: 2;
+                display: grid;
+                place-content: center;
+                gap: 0.7rem;
+                padding: 1.5rem;
+                background: var(--side);
+            }
+            .join h2 {
+                font-size: 1.8rem;
+            }
+            .join input {
+                min-height: 3.2rem;
+                padding: 0 1rem;
+                border: 1px solid var(--edge);
+                border-radius: 0.6rem;
+                background: var(--side);
+                font-size: 1.2rem;
+            }
+            .join button {
+                min-height: 2.9rem;
+                padding: 0 1.1rem;
+                border: 1px solid var(--edge);
+                border-radius: 0.6rem;
+                background: var(--side);
+                font-weight: 600;
+            }
+            .join button {
+                background: var(--brand);
+                color: #fff;
+            }
+            .join p {
+                max-width: 24rem;
+                color: var(--muted);
+            }
+            .sheet {
+                position: relative;
+                z-index: 1;
+                grid-column: 1;
+                grid-row: 1;
+                overflow-y: auto;
+                background: var(--side);
+                border-right: 1px solid var(--line);
+            }
+            .sheet .top {
+                padding-left: 0.4rem;
+            }
+            .sheet h2 {
+                font-size: 1.3rem;
+            }
+            .me {
+                display: flex;
+                align-items: center;
+                gap: 0.9rem;
+                padding: 0.4rem 1rem 1.1rem;
+            }
+            .me .face {
+                width: 3.6rem;
+                height: 3.6rem;
+                background: var(--open);
+                color: var(--ink);
+            }
+            .me b {
+                display: block;
+                font-size: 1.2rem;
+            }
+            .me p,
+            .set small {
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+            .set {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.3rem 0.8rem;
+                min-height: 4.2rem;
+                padding: 0.6rem 1rem;
+                border-top: 1px solid var(--line);
+            }
+            .set.gap {
+                border-top: 0.6rem solid var(--wall);
+            }
+            .set > div:first-child {
+                flex: 1 1 8rem;
+            }
+            .set b {
+                display: block;
+                font-weight: 600;
+            }
+            .set small {
+                display: block;
+            }
+            .step {
+                display: flex;
+                align-items: center;
+            }
+            .step output {
+                min-width: 4.6rem;
+                text-align: center;
+                font-weight: 600;
+            }
+            .step button {
+                width: 2.8rem;
+                height: 2.8rem;
+                border: 1px solid var(--edge);
+                border-radius: 50%;
+                background: none;
+                font-size: 1.4rem;
+                line-height: 1;
+            }
+            .step button:hover,
+            button.set:hover {
+                background: var(--hover);
+            }
+            .switch {
+                flex: none;
+                position: relative;
+                width: 4rem;
+                height: 2.8rem;
+                border: 0;
+                background: none;
+            }
+            .switch::before {
+                content: '';
+                position: absolute;
+                inset: 0.4rem 0.2rem;
+                border: 2px solid var(--edge);
+                border-radius: 1rem;
+            }
+            .switch::after {
+                content: '';
+                position: absolute;
+                left: 0.6rem;
+                top: 0.8rem;
+                width: 1.2rem;
+                height: 1.2rem;
+                border-radius: 50%;
+                background: var(--edge);
+            }
+            .switch[aria-checked='true']::before {
+                background: var(--brand);
+                border-color: var(--edge);
+            }
+            .switch[aria-checked='true']::after {
+                left: 2.2rem;
+                background: #fff;
+            }
+            button.set {
+                width: 100%;
+                border-inline: 0;
+                border-bottom: 0;
+                background: none;
+                text-align: left;
+                font-weight: 600;
+            }
+            button.set.out {
+                color: var(--danger);
+            }
+
+            @media (max-width: 820px) {
+                .app {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+                .side,
+                .chat {
+                    grid-column: 1;
+                    grid-row: 1;
+                    border: 0;
+                }
+                .app[data-view='list'] .chat,
+                .app[data-view='chat'] .side {
+                    display: none;
+                }
+                .back {
+                    display: grid;
+                }
+                .chat .top {
+                    padding-left: 0.2rem;
+                }
+                .voice {
+                    min-height: 5rem;
+                    padding-block: 0.5rem;
+                }
+                #log {
+                    padding-inline: 0.8rem;
+                }
+                .msg {
+                    max-width: 88%;
+                }
+            }
+            /* Heavily zoomed: scroll the page as one instead of pinning parts of it. */
+            @media (max-height: 420px) {
+                .screen,
+                .app {
+                    height: auto;
+                    min-height: 100%;
+                }
+                .app {
+                    grid-template-rows: auto auto;
+                }
+                #list,
+                #log {
+                    overflow: visible;
+                }
+            }
+            @media (forced-colors: active) {
+                .round,
+                .bubble,
+                .voice,
+                .person[aria-current='true'] {
+                    border: 2px solid ButtonText;
+                }
+                .wave i,
+                .face.on::after {
+                    forced-color-adjust: none;
+                    background: ButtonText;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="screen">
+            <div class="lab">
+                <form id="fake">
+                    <label for="fakeText">Mockup only. No microphone? Type it:</label>
+                    <input
+                        id="fakeText"
+                        autocomplete="off"
+                        placeholder="message Kelra I am on my way"
+                    />
+                    <button>Say it</button>
+                </form>
+                <label for="palette">Colour</label
+                ><select id="palette">
+                    <option value="blue">Blue</option>
+                    <option value="green">Green</option>
+                    <option value="plum">Plum</option>
+                </select>
+                <button id="incoming">Kelra writes</button>
+            </div>
+
+            <div class="app" id="app" data-view="chat">
+                <nav class="side" id="side" aria-label="Chats">
+                    <div class="top">
+                        <h1>HearChat</h1>
+                        <button class="round" data-say="settings" aria-label="Settings" id="gear">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+                                <circle cx="16" cy="7" r="2.6" />
+                                <circle cx="8" cy="17" r="2.6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="find">
+                        <input
+                            id="find"
+                            type="search"
+                            placeholder="Search"
+                            aria-label="Search people"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <ul id="list" role="list" aria-label="People"></ul>
+                </nav>
+
+                <main class="chat" id="chat">
+                    <div class="top" id="head">
+                        <button class="round back" data-say="go back" aria-label="Back to chats">
+                            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+                        </button>
+                        <span class="face" id="face" aria-hidden="true"></span>
+                        <div>
+                            <h2 id="who" tabindex="-1"></h2>
+                            <p id="presence"></p>
+                        </div>
+                    </div>
+                    <ul id="log" role="list" aria-label="Messages"></ul>
+                    <form class="compose" id="compose">
+                        <input
+                            id="text"
+                            autocomplete="off"
+                            placeholder="Message"
+                            aria-label="Message"
+                        />
+                        <button class="round" id="go" aria-label="Speak a message"></button>
+                    </form>
+                    <p class="none" id="none">Choose a chat, or say a name.</p>
+                </main>
+
+                <section class="voice" id="voice" data-state="off" aria-label="Voice">
+                    <button
+                        class="round"
+                        id="mic"
+                        aria-label="Talk to HearChat"
+                        aria-keyshortcuts="Alt+V"
+                    >
+                        <svg viewBox="0 0 24 24">
+                            <rect x="9" y="3" width="6" height="11" rx="3" />
+                            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+                        </svg>
+                    </button>
+                    <div>
+                        <b
+                            ><span id="status">Voice is off</span
+                            ><span class="wave" aria-hidden="true"
+                                ><i></i><i></i><i></i><i></i></span
+                        ></b>
+                        <p id="words"></p>
+                    </div>
+                </section>
+
+                <div class="sheet" id="sheet" role="region" aria-label="Settings" hidden>
+                    <div class="top">
+                        <button class="round" data-say="go back" aria-label="Close settings">
+                            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+                        </button>
+                        <h2>Settings</h2>
+                    </div>
+                    <div class="me">
+                        <span class="face" id="meFace" aria-hidden="true"></span>
+                        <div>
+                            <b id="account"></b>
+                            <p>Signed in</p>
+                        </div>
+                    </div>
+                    <div class="set gap">
+                        <div><b>Voice speed</b><small>Say “faster”, “slower”</small></div>
+                        <div class="step" role="group" aria-label="Voice speed">
+                            <button data-say="slower" aria-label="Slower">−</button
+                            ><output id="vRate"></output
+                            ><button data-say="faster" aria-label="Faster">+</button>
+                        </div>
+                    </div>
+                    <div class="set">
+                        <div><b>Voice volume</b><small>Say “louder”, “quieter”</small></div>
+                        <div class="step" role="group" aria-label="Voice volume">
+                            <button data-say="quieter" aria-label="Quieter">−</button
+                            ><output id="vVolume"></output
+                            ><button data-say="louder" aria-label="Louder">+</button>
+                        </div>
+                    </div>
+                    <div class="set">
+                        <div>
+                            <b>Speak out loud</b
+                            ><small>Say “mute” if you use a screen reader</small>
+                        </div>
+                        <button
+                            class="switch"
+                            role="switch"
+                            id="sSpoken"
+                            aria-label="Speak out loud"
+                        ></button>
+                    </div>
+                    <div class="set gap">
+                        <div><b>Text size</b><small>Say “bigger text”</small></div>
+                        <div class="step" role="group" aria-label="Text size">
+                            <button data-say="smaller text" aria-label="Smaller text">−</button
+                            ><output id="vSize"></output
+                            ><button data-say="bigger text" aria-label="Bigger text">+</button>
+                        </div>
+                    </div>
+                    <div class="set">
+                        <div><b>Dark mode</b><small>Say “dark mode”, “light mode”</small></div>
+                        <button
+                            class="switch"
+                            role="switch"
+                            id="sTheme"
+                            aria-label="Dark mode"
+                        ></button>
+                    </div>
+                    <button class="set gap" data-say="help">What can I say?</button>
+                    <button class="set" data-say="stop listening">Stop listening</button>
+                    <button class="set out" data-say="log out">Log out</button>
+                </div>
+
+                <form class="join" id="join" hidden>
+                    <h2>What is your name?</h2>
+                    <label for="name">Say it, or type a username</label>
+                    <input
+                        id="name"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        spellcheck="false"
+                    />
+                    <button>Join</button>
+                    <p>There is no password, so anyone can use any name.</p>
+                </form>
+
+                <button class="cover" id="cover" autofocus>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+                    </svg>
+                    <strong>Tap anywhere or press any key</strong>
+                    <span
+                        >HearChat will talk to you and listen. After that you only need your
+                        voice.</span
+                    >
+                </button>
+            </div>
+        </div>
+
+        <div class="sr" id="live" aria-live="polite"></div>
+        <script>
+            {
+                const $ = (id) => document.getElementById(id);
+                const el = (tag, props = {}, ...kids) => {
+                    const n = Object.assign(document.createElement(tag), props);
+                    n.append(...kids);
+                    return n;
+                };
+                const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+                const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+                const MIC =
+                    '<rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />';
+                const SEND = '<path d="M4 12l16-7-6 15-3-6z" />';
+
+                /* ---------- Data (invented sample chats) ---------- */
+                const ago = (min) => new Date(Date.now() - min * 60000);
+                const person = (name, colour, online, unread, chats) => ({
+                    name,
+                    colour,
+                    online,
+                    unread,
+                    draft: '',
+                    messages: chats.map(([mine, text, min]) => ({ mine, text, at: ago(min) })),
+                });
+                const people = [
+                    person('Erlangga', ['#f6dfcd', '#5a3010'], true, 2, [
+                        [true, 'Did the bus stop move? I walked past it twice.', 48],
+                        [false, 'Yes, it is on the other side of the bakery now.', 46],
+                        [true, 'Good to know, thank you.', 45],
+                        [false, 'Are you free later?', 31],
+                        [
+                            false,
+                            'We could take bus 12 together. I can meet you at the bakery door.',
+                            30,
+                        ],
+                    ]),
+                    person('JingkoisReal', ['#e3dcf6', '#41307a'], false, 1, [
+                        [false, "I'll be there in 10 minutes.", 10],
+                    ]),
+                    person('JingkoGod', ['#d0eadd', '#154a35'], false, 0, [
+                        [true, 'Hey, how is it going?', 65],
+                        [false, "I'll check and get back to you.", 64],
+                    ]),
+                    person('Kelra', ['#f8d8e4', '#741a40'], true, 0, [
+                        [false, "Hey, how's it going?", 82],
+                        [true, "Hi Kelra! I'm doing well.", 80],
+                    ]),
+                ];
+                const ANSWERS = [
+                    'Yes, that works for me!',
+                    'Thanks for letting me know.',
+                    'Perfect, see you there.',
+                    'Let me think about it.',
+                ];
+                let answer = 0;
+                let me = 'Sam';
+                let current = people[0];
+                let undo = null; // { run, redo } for the last thing that can be reversed
+                let page = 0; // how far back "older" has read
+                // Level 5 is normal. Practised listeners use speeds far above it.
+                const RATES = [0.6, 0.7, 0.8, 0.9, 1, 1.25, 1.5, 1.9, 2.4, 3];
+                const prefs = {
+                    rate: 5, // a level; see RATES
+                    volume: 1,
+                    spoken: true,
+                    size: 0,
+                    theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+                };
+                const order = () =>
+                    [...people].sort((a, b) => b.messages.at(-1).at - a.messages.at(-1).at);
+
+                /* ---------- Screen ---------- */
+                const clock = (d) =>
+                    d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                const spokenAgo = (d) => {
+                    const m = Math.round((Date.now() - d) / 60000);
+                    return m < 1
+                        ? 'just now'
+                        : m < 60
+                          ? `${plural(m, 'minute')} ago`
+                          : `${plural(Math.round(m / 60), 'hour')} ago`;
+                };
+
+                function draw() {
+                    const focusName = document.activeElement?.dataset?.name;
+                    const q = $('find').value.trim().toLowerCase();
+                    $('list').replaceChildren(
+                        ...order()
+                            .filter((p) => p.name.toLowerCase().includes(q))
+                            .map((p) => {
+                                const last = p.messages.at(-1);
+                                const b = el(
+                                    'button',
+                                    { className: 'person' },
+                                    el('span', {
+                                        className: `face${p.online ? ' on' : ''}`,
+                                        textContent: p.name[0],
+                                        ariaHidden: 'true',
+                                        style: `background:${p.colour[0]};color:${p.colour[1]}`,
+                                    }),
+                                    el('b', { textContent: p.name }),
+                                    el('small', { textContent: clock(last.at) }),
+                                    el('span', {
+                                        className: 'last',
+                                        textContent: p.draft
+                                            ? `Draft: ${p.draft}`
+                                            : last.gone
+                                              ? 'You took a message back'
+                                              : (last.mine ? 'You: ' : '') + last.text,
+                                    }),
+                                    p.unread
+                                        ? el(
+                                              'span',
+                                              { className: 'count' },
+                                              String(p.unread),
+                                              el('span', { className: 'sr', textContent: ' new' }),
+                                          )
+                                        : '',
+                                );
+                                b.dataset.name = p.name;
+                                b.dataset.say = `open ${p.name}`;
+                                if (p === current) b.setAttribute('aria-current', 'true');
+                                return el('li', {}, b);
+                            }),
+                    );
+                    if (focusName)
+                        [...document.querySelectorAll('.person')]
+                            .find((b) => b.dataset.name === focusName)
+                            ?.focus();
+
+                    for (const id of ['head', 'log', 'compose']) $(id).hidden = !current;
+                    $('none').hidden = Boolean(current);
+                    $('account').textContent = me;
+                    $('meFace').textContent = me[0];
+                    if (!current) return;
+                    $('who').textContent = current.name;
+                    $('presence').textContent = current.online ? 'online' : 'offline';
+                    $('face').textContent = current.name[0];
+                    $('face').style.cssText =
+                        `background:${current.colour[0]};color:${current.colour[1]}`;
+                    let before = null;
+                    $('log').replaceChildren(
+                        el('li', { className: 'day', textContent: 'Today' }),
+                        ...current.messages.map((m, i) => {
+                            const b = el(
+                                'button',
+                                { className: `bubble${m.gone ? ' gone' : ''}` },
+                                el('span', {
+                                    className: 'sr',
+                                    textContent: `${m.mine ? 'You' : current.name}: `,
+                                }),
+                                m.gone ? 'You took this message back' : m.text,
+                                el('time', { textContent: clock(m.at) }),
+                            );
+                            b.dataset.say = `read message ${i + 1}`;
+                            m.node = b;
+                            const li = el(
+                                'li',
+                                {
+                                    className: `msg${m.mine ? ' mine' : ''}${m.mine !== before ? ' turn' : ''}`,
+                                },
+                                b,
+                            );
+                            before = m.mine;
+                            return li;
+                        }),
+                    );
+                    $('log').scrollTop = $('log').scrollHeight;
+                    if (document.activeElement !== $('text') || current.draft)
+                        $('text').value = current.draft;
+                    drawGo();
+                }
+                function drawGo() {
+                    const typed = Boolean($('text').value.trim());
+                    $('go').innerHTML = `<svg viewBox="0 0 24 24">${typed ? SEND : MIC}</svg>`; // fixed icons only
+                    $('go').setAttribute('aria-label', typed ? 'Send' : 'Speak a message');
+                }
+                const SIZES = ['Normal', 'Large', 'Largest'];
+                /** The current value in words, the same on screen and spoken. */
+                const value = {
+                    rate: () => `${prefs.rate} of 10`,
+                    volume: () => `${Math.round(prefs.volume * 100)}%`,
+                    size: () => SIZES[prefs.size],
+                };
+                function applyPrefs() {
+                    document.documentElement.dataset.theme = prefs.theme;
+                    document.documentElement.dataset.size = prefs.size;
+                    $('vRate').textContent = value.rate();
+                    $('vVolume').textContent = value.volume();
+                    $('vSize').textContent = value.size();
+                    const dark = prefs.theme === 'dark';
+                    $('sTheme').setAttribute('aria-checked', dark);
+                    $('sTheme').dataset.say = dark ? 'light mode' : 'dark mode';
+                    $('sSpoken').setAttribute('aria-checked', prefs.spoken);
+                    $('sSpoken').dataset.say = prefs.spoken ? 'mute' : 'unmute';
+                }
+                function show(state, status, words) {
+                    $('voice').dataset.state = state;
+                    $('status').textContent = status;
+                    if (words !== undefined) $('words').textContent = words;
+                }
+
+                /* ---------- Sounds: up = your turn, down = heard you, two notes = sent ---------- */
+                let audio = null;
+                function tone(...notes) {
+                    if (test.fast) return;
+                    try {
+                        audio ??= new AudioContext();
+                        notes.forEach((f, i) => {
+                            const o = audio.createOscillator(),
+                                g = audio.createGain(),
+                                t = audio.currentTime + i * 0.11;
+                            o.frequency.value = f;
+                            g.gain.setValueAtTime(0.12 * prefs.volume, t);
+                            g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+                            o.connect(g).connect(audio.destination);
+                            o.start(t);
+                            o.stop(t + 0.13);
+                        });
+                    } catch {
+                        /* sound is extra; speech carries the meaning */
+                    }
+                }
+
+                /* ---------- Speaking and listening ---------- */
+                class Cancelled extends Error {}
+                const test = { fast: false, said: [] }; // lets a test run without waiting for speech
+                window.hearchat = test;
+                let run = 0;
+                const alive = (id) => {
+                    if (id !== run) throw new Cancelled();
+                };
+                let lastSaid = '';
+                let utterance = null; // kept so the browser does not drop it halfway
+                const canSpeak = 'speechSynthesis' in window;
+
+                async function say(text, { remember = true } = {}) {
+                    const id = run;
+                    if (remember) lastSaid = text;
+                    test.said.push(text);
+                    show('speaking', 'Speaking', text);
+                    if (!prefs.spoken) {
+                        // A screen reader or braille display takes over; leave it time to finish.
+                        $('live').textContent = '';
+                        await wait(test.fast ? 0 : 80);
+                        alive(id);
+                        $('live').textContent = text;
+                        await wait(test.fast ? 0 : 600 + text.length * 55);
+                        alive(id);
+                        return;
+                    }
+                    if (test.fast) {
+                        await wait(0);
+                        alive(id);
+                        return;
+                    }
+                    // One sentence at a time: some browsers cut off long speech.
+                    for (const part of text.match(/[^.!?]+[.!?]*["”]?\s*/g) ?? [text]) {
+                        await new Promise((done) => {
+                            if (!canSpeak) {
+                                setTimeout(done, part.length * 45);
+                                return;
+                            }
+                            utterance = new SpeechSynthesisUtterance(part);
+                            Object.assign(utterance, {
+                                lang: 'en-US',
+                                rate: RATES[prefs.rate - 1],
+                                volume: prefs.volume,
+                                onend: done,
+                                onerror: done,
+                            });
+                            speechSynthesis.speak(utterance);
+                            setTimeout(done, 4000 + (part.length * 130) / RATES[prefs.rate - 1]); // no voice installed
+                        });
+                        alive(id);
+                    }
+                }
+
+                const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                let micProblem = Recognition ? '' : 'missing';
+                let ear = null; // the open listen, so typed test phrases and news can end it
+                const NEWS = Symbol('news');
+
+                /** Hears one phrase. Resolves to text, null for silence, or NEWS. */
+                async function listen(status = 'Listening') {
+                    const id = run;
+                    const quiet = status !== 'Listening';
+                    show(
+                        quiet ? 'waiting' : 'listening',
+                        status,
+                        quiet ? 'Say “hey chat”, or press the microphone.' : hint(),
+                    );
+                    const deaf = micProblem && !test.fast;
+                    if (deaf)
+                        show('off', 'I can’t hear you', MIC_HELP[micProblem] ?? MIC_HELP.missing);
+                    if (!quiet && !deaf) tone(520, 780);
+                    const heard = await new Promise((resolve) => {
+                        let rec = null;
+                        const end = (value) => {
+                            if (ear !== mine) return;
+                            ear = null;
+                            if (rec) {
+                                rec.onend = rec.onerror = rec.onresult = null;
+                                rec.abort();
+                            }
+                            resolve(value);
+                        };
+                        const mine = { end, quiet };
+                        ear = mine;
+                        if (micProblem || test.fast) return; // typed phrases still work
+                        rec = new Recognition();
+                        rec.lang = 'en-US';
+                        rec.interimResults = true;
+                        rec.onresult = (e) => {
+                            const result = e.results[e.results.length - 1];
+                            if (!quiet) $('words').textContent = result[0].transcript;
+                            if (result.isFinal) end(result[0].transcript.trim() || null);
+                        };
+                        rec.onerror = (e) => {
+                            if (
+                                [
+                                    'not-allowed',
+                                    'service-not-allowed',
+                                    'audio-capture',
+                                    'network',
+                                ].includes(e.error)
+                            ) {
+                                micProblem = e.error;
+                                end(null);
+                            }
+                        };
+                        rec.onend = () => setTimeout(() => end(null), 250);
+                        try {
+                            rec.start();
+                        } catch {
+                            micProblem = 'not-allowed';
+                            end(null);
+                        }
+                    });
+                    alive(id);
+                    if (!quiet && typeof heard === 'string') {
+                        tone(520);
+                        $('words').textContent = `You said: ${heard}`;
+                    }
+                    return heard;
+                }
+                const ask = async (question) => {
+                    for (let tries = 0; tries < 2; tries++) {
+                        await say(tries ? `I didn’t hear anything. ${question}` : question);
+                        const heard = await listen();
+                        if (typeof heard === 'string') return heard;
+                        if (micProblem) return null;
+                    }
+                    return null;
+                };
+                let expect = ''; // what the open question accepts
+                function hint() {
+                    if (expect) return expect;
+                    if (!$('join').hidden) return 'Say your name.';
+                    if (!$('sheet').hidden) return 'Try “faster”, “dark mode” or “go back”.';
+                    if (viewing()) return 'Try “reply”, “read” or “go back”.';
+                    return 'Try “read”, “open Kelra” or “help”.';
+                }
+                const viewing = () => current && $('app').dataset.view === 'chat';
+
+                /* ---------- The conversation: speak, listen, act, repeat ---------- */
+                let on = false,
+                    awake = false;
+                const news = [];
+                const WAKE =
+                    /^(?:(?:hey|hi|ok|okay)[ ,]+(?:hear ?|here )?(?:chat|chad)|hear ?chat|here chat)\b[ ,.]*/i;
+
+                function stopAll() {
+                    run++;
+                    if (canSpeak) speechSynthesis.cancel();
+                    const open = ear;
+                    ear = null;
+                    open?.end(null);
+                    for (const n of document.querySelectorAll('.reading'))
+                        n.classList.remove('reading');
+                }
+                async function converse(first) {
+                    stopAll();
+                    const id = run;
+                    on = true;
+                    awake = true;
+                    let silent = 0;
+                    try {
+                        if (first) await first();
+                        while (true) {
+                            alive(id);
+                            if (news.length) {
+                                await tellNews();
+                                awake = true;
+                                silent = 0;
+                            }
+                            if (micProblem && !test.fast && !test.told) {
+                                test.told = true;
+                                await say(MIC_HELP[micProblem] ?? MIC_HELP.missing);
+                            }
+                            const heard = await listen(awake ? 'Listening' : 'Waiting');
+                            if (heard === NEWS) continue;
+                            if (heard === null) {
+                                if (awake && ++silent === 2) {
+                                    awake = false;
+                                    await say('I’ll wait. Say “hey chat” when you need me.', {
+                                        remember: false,
+                                    });
+                                }
+                                continue;
+                            }
+                            const called = WAKE.test(heard);
+                            if (!awake && !called) continue;
+                            silent = 0;
+                            awake = true;
+                            const phrase = heard.replace(WAKE, '').trim();
+                            if (!phrase) {
+                                await say('Yes?', { remember: false });
+                                continue;
+                            }
+                            await obey(phrase);
+                        }
+                    } catch (e) {
+                        if (!(e instanceof Cancelled)) throw e;
+                    }
+                }
+                const MIC_HELP = {
+                    missing:
+                        'This browser can’t hear you. Open HearChat in Chrome or Edge to use your voice.',
+                    'not-allowed':
+                        'I can’t use the microphone. Allow it for this page in your browser, then press any key.',
+                    'service-not-allowed':
+                        'I can’t use the microphone here. Open HearChat in Chrome or Edge.',
+                    'audio-capture': 'I can’t find a microphone. Connect one, then press any key.',
+                    network: 'I can’t understand speech without an internet connection.',
+                };
+                /** Every button does exactly what its phrase does. */
+                const press = (phrase) => converse(() => obey(phrase));
+
+                /* ---------- Understanding ---------- */
+                const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+                function distance(a, b) {
+                    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+                    for (let i = 1; i <= a.length; i++) {
+                        const next = [i];
+                        for (let j = 1; j <= b.length; j++)
+                            next[j] = Math.min(
+                                next[j - 1] + 1,
+                                row[j] + 1,
+                                row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+                            );
+                        row = next;
+                    }
+                    return row[b.length];
+                }
+                /** The consonants of a name, because vowels are what gets misheard: Keller is Kelra. */
+                const bones = (s) =>
+                    squash(s)
+                        .replace(/[cq]/g, 'k')
+                        .replace(/[aeiouy]/g, '')
+                        .replace(/(.)\1+/g, '$1');
+                const NUMBERS = {
+                    one: 1,
+                    two: 2,
+                    to: 2,
+                    too: 2,
+                    three: 3,
+                    four: 4,
+                    for: 4,
+                    five: 5,
+                    six: 6,
+                    seven: 7,
+                    eight: 8,
+                    nine: 9,
+                    ten: 10,
+                };
+                const number = (s) => {
+                    const w = s.trim().toLowerCase();
+                    return /^\d+$/.test(w) ? Number(w) : NUMBERS[w];
+                };
+
+                /** Finds a name at the start of a phrase, allowing for mishearing. Returns { found, rest }. */
+                function nameIn(phrase) {
+                    const words = phrase.trim().split(/\s+/).filter(Boolean);
+                    const numbered = words[0]?.toLowerCase() === 'number' ? words.slice(1) : words;
+                    const n = number(numbered[0] ?? '');
+                    if (n && order()[n - 1] && numbered.length === 1)
+                        return { found: [order()[n - 1]], rest: '' };
+                    const scored = people
+                        .map((p) => {
+                            let best = { score: 0, size: 0 };
+                            for (let size = 1; size <= Math.min(4, words.length); size++) {
+                                const heard = squash(words.slice(0, size).join('')),
+                                    name = squash(p.name);
+                                let score =
+                                    1 - distance(heard, name) / Math.max(heard.length, name.length);
+                                if (
+                                    score >= 0.4 &&
+                                    bones(heard).length > 2 &&
+                                    bones(heard) === bones(name)
+                                )
+                                    score = Math.max(score, 0.85);
+                                if (score > best.score) best = { score, size };
+                            }
+                            return { p, ...best };
+                        })
+                        .sort((a, b) => b.score - a.score);
+                    const good = scored.filter((s) => s.score >= 0.6);
+                    // Part of a name, such as "Jingko": everyone it could be.
+                    const part = squash(words[0] ?? '');
+                    const partial =
+                        part.length > 3
+                            ? people.filter(
+                                  (p) => distance(part, squash(p.name).slice(0, part.length)) <= 1,
+                              )
+                            : [];
+                    const unclear =
+                        good[0]?.size === 1 && good[0].score < 0.85 && partial.length > 1;
+                    if (good.length && !unclear) {
+                        const close = good.filter((s) => s.score > good[0].score - 0.1);
+                        return {
+                            found: close.map((s) => s.p),
+                            rest: words.slice(good[0].size).join(' '),
+                        };
+                    }
+                    return { found: partial, rest: words.slice(1).join(' ') };
+                }
+                async function choose(found, question = 'Who?') {
+                    if (found.length === 1) return found[0];
+                    let options = found.length ? found : order();
+                    for (let tries = 0; tries < 2; tries++) {
+                        const heard = await ask(
+                            `${tries ? 'I don’t know that name.' : question} ${options.map((p, i) => `${i + 1}, ${p.name}.`).join(' ')} Say a number or a name.`,
+                        );
+                        if (heard === null || isNo(heard)) return null;
+                        const n = number(heard.replace(/^number /i, ''));
+                        if (options[n - 1]) return options[n - 1];
+                        const next = nameIn(heard).found;
+                        if (next.length === 1) return next[0];
+                        if (next.length) options = next;
+                    }
+                    return null;
+                }
+                // Only a complete, plain yes counts: "ok wait" or "yes but" must never send.
+                const plain = (t) =>
+                    t
+                        .toLowerCase()
+                        .replace(/[^a-z ]/g, '')
+                        .trim();
+                const isYes = (t) =>
+                    /^((yes|yeah|yep|yup|sure|ok|okay|correct|right|thats right|send|send it|do it|go ahead)( please| send it| send| thats right)?)$/.test(
+                        plain(t),
+                    );
+                const isNo = (t) =>
+                    /^(no|nope|cancel|stop|never ?mind|discard|delete|dont)\b/.test(plain(t));
+
+                const COMMANDS = [
+                    [/^(?:let|ask)\s+(.+)$/, (m) => sendTo(['', m[1].replace(/ know\b/i, '')])],
+                    [/^send a reply$/, () => reply(['', ''])],
+                    [/^(yes|yeah|yep|send|send it|okay|ok)$/, confirmLate],
+                    [
+                        /^(help( me)?|what can i (say|do)|what are (the|my) (commands|options)|commands|options)$/,
+                        help,
+                    ],
+                    [/^(stop listening|go to sleep|sleep|turn off|goodbye|bye)$/, sleep],
+                    [/^start listening$/, () => say('I’m listening.')],
+                    [
+                        /^(repeat( that| it)?|again|what|pardon|come again|(say|read) (that|it) again)$/,
+                        () => say(lastSaid),
+                    ],
+                    [
+                        /^(undo( that| it)?|unsend( it| that)?|take (it|that|this|the message|my message) back|take back.*|delete (that|it|(my |the )?(last )?message)|bring it back|put it back)$/,
+                        takeBack,
+                    ],
+                    [/^((log|sign) ?(me )?out|change (my )?(name|user))$/, logOut],
+                    [
+                        /^(?:(?:talk|speak|read|go|be|a bit|a little|much)\s+)*(?:faster|quicker)$|^speed up$/,
+                        () => tune('rate', 1, 1, 10),
+                    ],
+                    [
+                        /^(?:(?:talk|speak|read|go|be|a bit|a little|much)\s+)*slower$|^slow down$/,
+                        () => tune('rate', -1, 1, 10),
+                    ],
+                    [
+                        /^(?:(?:voice |set )*speed (?:to )?)(\w+)$/,
+                        (m) => {
+                            const n = number(m[1]);
+                            return n >= 1 && n <= 10
+                                ? set('rate', n)
+                                : say('Say a speed from 1 to 10.');
+                        },
+                    ],
+                    [
+                        /^(?:(?:speak|talk|be|a bit)\s+)*louder$|^(speak up|volume up|turn (it|the volume|the voice) up|(increase|raise) the volume)$/,
+                        () => tune('volume', 0.25, 0.25, 1),
+                    ],
+                    [
+                        /^(?:(?:speak|talk|be|a bit)\s+)*(?:quieter|softer)$|^(volume down|turn (it|the volume|the voice) down|(decrease|lower) the volume)$/,
+                        () => tune('volume', -0.25, 0.25, 1),
+                    ],
+                    [
+                        /^(mute|be quiet|screen reader( mode)?|voice off|stop talking)$/,
+                        () => set('spoken', false),
+                    ],
+                    [/^(unmute|voice on|talk to me|speak out loud)$/, () => set('spoken', true)],
+                    [
+                        /^(?:make |the |my |it |text |letters )*(?:bigger|larger)(?: text| font| letters)?$/,
+                        () => tune('size', 1, 0, 2),
+                    ],
+                    [
+                        /^(?:make |the |my |it |text |letters )*smaller(?: text| font| letters)?$/,
+                        () => tune('size', -1, 0, 2),
+                    ],
+                    [/^turn off dark mode$/, () => set('theme', 'light')],
+                    [
+                        /^(?:(?:turn on|switch to|change to|use|go|make it)\s+)?(dark|light)(?: mode| theme| colou?rs)?$/,
+                        (m) => set('theme', m[1].toLowerCase()),
+                    ],
+                    [/^(?:(?:open|go to|change|show)\s+)?(?:my |the )?settings$/, settings],
+                    [
+                        /^who.*\b(online|here|around)\b/,
+                        () => {
+                            const up = people.filter((p) => p.online).map((p) => p.name);
+                            return say(
+                                up.length
+                                    ? `${up.join(' and ')} ${up.length > 1 ? 'are' : 'is'} online.`
+                                    : 'Nobody else is online.',
+                            );
+                        },
+                    ],
+                    [
+                        /^is (.+?) (?:online|here|there|around)$/,
+                        async (m) => {
+                            const p = await choose(nameIn(m[1]).found);
+                            return say(
+                                p ? `${p.name} is ${p.online ? 'online' : 'offline'}.` : 'Okay.',
+                            );
+                        },
+                    ],
+                    [
+                        /^(who|where am i|who am i (talking|chatting) (to|with)|who is this|who is this chat with)$/,
+                        where,
+                    ],
+                    [
+                        /^(what'?s new|what is new|unread|anything new|(do i have |have i got |are there |any |some )+(new |unread )?messages|(new|unread) messages|who (wrote|texted|messaged)( to)?( me)?)$/,
+                        whatsNew,
+                    ],
+                    [
+                        /^(?:go |take me )?back(?: to .*)?$|^(?:go to |show |show me )?(?:my |the )?(?:home|chats|chat list|list|people|contacts)$|^go home$|^close(?: settings)?$/,
+                        goBack,
+                    ],
+                    [/^(older|more|earlier|read (more|older)|keep going)$/, older],
+                    [
+                        /^read message (\d+)$/,
+                        (m) =>
+                            current?.messages[m[1] - 1]
+                                ? readOut([current.messages[m[1] - 1]])
+                                : say('There is no such message here.'),
+                    ],
+                    [/^what (?:did|has) (.+?) (?:say|said|write|written|send|sent)$/, read],
+                    [/^(?:read|play|hear|listen to|check|messages)\b\s*(.*)$/, read],
+                    [
+                        /^(?:reply|answer|respond|(?:write|text|message) back|say|dictate)\b\s*(?:to )?(?:him|her|them|back)?\b\s*(.*)$/,
+                        reply,
+                    ],
+                    [
+                        /^(?:send|write|text|tell|message|new)\b\s*(?:a |new |the )*(?:message|text)?\s*(?:to )?(.*)$/,
+                        sendTo,
+                    ],
+                    [
+                        /^(?:video ?)?call\b.*$/,
+                        () =>
+                            say(
+                                'HearChat can’t make calls. Say “message” and a name to write instead.',
+                            ),
+                    ],
+                    [
+                        /^(?:open|show(?: me)?|go to|chat with|talk to|navigate(?: to)?|switch to|find|search(?: for)?)\b\s*(?:the |my )?(?:chat |conversation )?(?:with )?(.*)$/,
+                        openSpoken,
+                    ],
+                    [/^(no|cancel|never ?mind|stop|thanks|thank you)$/, () => say('Okay.')],
+                ];
+                const POLITE =
+                    /^(?:(?:um|uh|so|hey|please|can you|could you|would you|will you|can i|i want to|i'd like to|i would like to|i need to|let me)\s+)+/i;
+                const CARRIES_TEXT =
+                    /^(?:reply|answer|respond|say|dictate|send|write|text|tell|message)\b/i;
+                /** Runs one spoken phrase. Capture groups keep the speaker’s own capitals. */
+                async function obey(phrase) {
+                    let text = phrase
+                        .trim()
+                        .replace(/[.?!]+$/, '')
+                        .replace(/’/g, "'")
+                        .replace(POLITE, '');
+                    if (!CARRIES_TEXT.test(text))
+                        text = text.replace(/ (please|thanks|right now)$/i, '');
+                    for (const [pattern, action] of COMMANDS) {
+                        const found = text.match(new RegExp(pattern.source, 'i'));
+                        if (!found) continue;
+                        if (action !== older && action !== read) page = 0;
+                        await action(found);
+                        return;
+                    }
+                    const { found, rest } = nameIn(text);
+                    if (found.length && !rest) {
+                        await openChat(await choose(found, 'Which one?'));
+                        return;
+                    }
+                    await suggest(text);
+                }
+
+                // Words that hint at an action, for phrases no command matches.
+                const HINTS = [
+                    [/mistake|wrong|oops|regret|didn't mean/, 'undo', 'undo the last thing'],
+                    [/loud|noisy/, 'quieter', 'make my voice quieter'],
+                    [/can't hear|cannot hear|too quiet/, 'louder', 'make my voice louder'],
+                    [/too fast|catch up|follow you/, 'slower', 'speak slower'],
+                    [/too slow|hurry/, 'faster', 'speak faster'],
+                    [/bright|night|dark|eyes/, 'dark mode', 'use dark colours'],
+                    [/tiny|small|font|can't see|letters/, 'bigger text', 'make the text bigger'],
+                    [
+                        /shut|silence|microphone|enough|stop|turn off/,
+                        'stop listening',
+                        'stop listening',
+                    ],
+                    [
+                        /leave|exit|contact|friend|everyone|everybody|chats|close/,
+                        'chats',
+                        'go to your chats',
+                    ],
+                    [/reply|respond|answer|write/, 'reply', 'write a reply'],
+                    [/last|said|before|previous|history/, 'read last 1', 'hear the last message'],
+                    [/message|news|notif|text|mail|anyone|inbox/, "what's new", 'hear what’s new'],
+                    [/account|log|sign/, 'log out', 'log out'],
+                    [/option|setting|change|prefer/, 'settings', 'open settings'],
+                ];
+                /** Unsure what was meant: offer up to three guesses instead of a dead end. */
+                async function suggest(text) {
+                    const low = text.toLowerCase();
+                    const words = low.replace(/'s\b/g, '').split(/\s+/);
+                    const named = people.find((p) =>
+                        words.some(
+                            (w) =>
+                                w.length > 3 &&
+                                (distance(squash(w), squash(p.name)) <= 1 ||
+                                    (bones(w).length > 2 && bones(w) === bones(p.name))),
+                        ),
+                    );
+                    const guesses = named
+                        ? [
+                              [`open ${named.name}`, `open the chat with ${named.name}`],
+                              [`message ${named.name}`, `send ${named.name} a message`],
+                          ]
+                        : HINTS.filter(([cue]) => cue.test(low))
+                              .slice(0, 3)
+                              .map(([, phrase, words]) => [phrase, words]);
+                    if (!guesses.length) {
+                        await say(
+                            `I heard “${text}”. I don’t know that one. Say “help” to hear what you can say.`,
+                        );
+                        return;
+                    }
+                    const heard = await ask(
+                        guesses.length === 1
+                            ? `I heard “${text}”. Do you want to ${guesses[0][1]}?`
+                            : `I heard “${text}”. Do you want to: ${guesses.map(([, words], i) => `${i + 1}, ${words}`).join('. ')}? Say a number.`,
+                    );
+                    if (heard === null) return;
+                    const pick =
+                        isYes(heard) && guesses.length === 1
+                            ? guesses[0]
+                            : guesses[number(heard.replace(/^number /i, '')) - 1];
+                    if (pick) await obey(pick[0]);
+                    else if (isNo(heard)) await say('Okay. Say “help” to hear what you can say.');
+                    else await obey(heard);
+                }
+
+                /* ---------- Actions ---------- */
+                /** At most five choices at a time: nobody can remember nine. */
+                const HELP = {
+                    settings: [
+                        'Say “faster”, “louder”, “bigger text”, “dark mode”, or “go back”.',
+                        'Say “mute” if you use a screen reader, “speed” and a number, “undo”, or “log out”.',
+                    ],
+                    chat: [
+                        'Say “reply”, “read”, “take it back”, or “go back”.',
+                        'Say “open” or “message” and a name, “older”, “who’s online”, or “settings”.',
+                    ],
+                    list: [
+                        'Say “read”, “open” and a name, “message” and a name, or “settings”.',
+                        'Say “what’s new”, “who’s online”, “repeat”, or “stop listening”.',
+                    ],
+                };
+                function help() {
+                    const [first, second] =
+                        HELP[!$('sheet').hidden ? 'settings' : viewing() ? 'chat' : 'list'];
+                    return say(
+                        lastSaid.startsWith(first)
+                            ? second
+                            : `${first} For more, ask for help again.`,
+                    );
+                }
+                async function sleep() {
+                    await say(
+                        'Okay, I stopped listening. Press any key or hold the screen to talk again.',
+                    );
+                    stopAll();
+                    on = false;
+                    show('off', 'Voice is off', 'Press any key or hold the screen to talk.');
+                }
+                /** A "yes" after the question was interrupted: ask again, never pretend it was sent. */
+                async function confirmLate() {
+                    if (viewing() && current.draft) await composeTo(current);
+                    else await say('There is nothing waiting to be sent.');
+                }
+                async function takeBack() {
+                    if (!undo) {
+                        await say('There is nothing to take back.');
+                        return;
+                    }
+                    await undo();
+                }
+                const described = {
+                    rate: () => `Speed ${value.rate()}.`,
+                    volume: () => `Volume ${value.volume()}.`,
+                    size: () => `${value.size()} text.`,
+                    theme: () => `${prefs.theme === 'dark' ? 'Dark' : 'Light'} colours.`,
+                    spoken: () =>
+                        prefs.spoken
+                            ? 'I’m speaking out loud again.'
+                            : 'Muted. Your screen reader will read what I show. Say “unmute” to hear me again.',
+                };
+                /** Changes one setting, says its new value, and can be undone. */
+                async function set(key, next, note = '') {
+                    const old = prefs[key];
+                    prefs[key] = next;
+                    applyPrefs();
+                    undo = () => set(key, old, 'Changed back. ');
+                    await say(note + described[key]());
+                }
+                async function tune(key, step, min, max) {
+                    const next = Math.min(max, Math.max(min, prefs[key] + step));
+                    if (next === prefs[key])
+                        await say(
+                            `${described[key]()} That is the ${step > 0 ? 'highest' : 'lowest'} setting.`,
+                        );
+                    else await set(key, next);
+                }
+                let cameFrom = null; // the chat to return to when settings close
+                function settings() {
+                    if ($('sheet').hidden) cameFrom = viewing() ? current : null;
+                    $('sheet').hidden = false;
+                    $('app').dataset.view = 'list';
+                    $('sheet').querySelector('button').focus();
+                    return say(
+                        `Settings. ${described.rate()} ${described.volume()} Say “help” to hear what you can change, or “go back”.`,
+                    );
+                }
+                const summary = () => {
+                    const waiting = order().filter((p) => p.unread);
+                    return waiting.length
+                        ? `You have ${waiting.map((p) => `${plural(p.unread, 'new message')} from ${p.name}`).join(', and ')}.`
+                        : 'No new messages.';
+                };
+                function whatsNew() {
+                    return say(
+                        `${summary()}${people.some((p) => p.unread) ? ' Say “read” to hear them.' : ''}`,
+                    );
+                }
+                function where() {
+                    return say(
+                        !$('sheet').hidden
+                            ? 'You are in settings.'
+                            : viewing()
+                              ? `You are chatting with ${current.name}, who is ${current.online ? 'online' : 'offline'}.`
+                              : `You are in your chats. ${summary()}`,
+                    );
+                }
+                async function goBack() {
+                    const wasSettings = !$('sheet').hidden;
+                    if (wasSettings && cameFrom) {
+                        enter(cameFrom);
+                        $('who').focus();
+                        await say(`Settings closed. Back in the chat with ${current.name}.`);
+                        return;
+                    }
+                    $('sheet').hidden = true;
+                    $('app').dataset.view = 'list';
+                    current = null;
+                    draw();
+                    $('list').querySelector('button')?.focus();
+                    await say(
+                        `${wasSettings ? 'Settings closed. ' : ''}Your chats. ${order()
+                            .map(
+                                (p, i) =>
+                                    `${i + 1}, ${p.name}${p.unread ? `, ${p.unread} new` : ''}.`,
+                            )
+                            .join(' ')}`,
+                    );
+                }
+                function enter(p) {
+                    current = p;
+                    $('sheet').hidden = true;
+                    $('app').dataset.view = 'chat';
+                    draw();
+                }
+                async function openChat(p) {
+                    if (!p) {
+                        await say('Okay, staying here.');
+                        return;
+                    }
+                    enter(p);
+                    if (!p.unread) {
+                        await say(
+                            `Chat with ${p.name}. Nothing new. ${p.draft ? 'You have an unsent draft. ' : ''}Say reply, or read.`,
+                        );
+                        return;
+                    }
+                    await say(`Chat with ${p.name}. ${plural(p.unread, 'new message')}.`);
+                    await readNew(p);
+                }
+                async function openSpoken([, rest]) {
+                    await openChat(
+                        await choose(
+                            rest ? nameIn(rest).found : [],
+                            rest ? `I’m not sure who “${rest}” is.` : 'Who do you want to open?',
+                        ),
+                    );
+                }
+                async function readOut(messages) {
+                    let speaker = null;
+                    for (const m of messages) {
+                        const node = m.node;
+                        node?.classList.add('reading');
+                        node?.scrollIntoView({ block: 'nearest' });
+                        const name = m.mine ? 'You' : current.name;
+                        await say(
+                            m.gone
+                                ? 'You took a message back.'
+                                : `${name === speaker ? '' : `${name}, ${spokenAgo(m.at)}: `}${m.text}`,
+                        );
+                        speaker = name;
+                        node?.classList.remove('reading');
+                    }
+                    lastSaid = messages
+                        .map((m) => (m.gone ? '' : `${m.mine ? 'You' : current.name}: ${m.text}`))
+                        .join(' ');
+                }
+                async function readNew(p) {
+                    const fresh = p.messages.slice(-p.unread);
+                    await readOut(fresh);
+                    p.unread = 0; // only once they were really heard
+                    draw();
+                    const next = order().find((o) => o.unread);
+                    await say(
+                        next
+                            ? `That’s all from ${p.name}. Say “reply”, or “read” for ${next.name}.`
+                            : 'That’s all. Say “reply” to answer.',
+                        { remember: false },
+                    );
+                }
+                async function read([, rest = '']) {
+                    const words = rest
+                        .toLowerCase()
+                        .replace(
+                            /\b(my|the|new|unread|messages?|from|with|last|latest|them|it|all)\b/g,
+                            ' ',
+                        )
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    const count = number(words) ?? (/\b(last|latest)\b/i.test(rest) ? 1 : 0);
+                    if (count && viewing()) {
+                        page = count;
+                        await readOut(current.messages.slice(-count));
+                        return;
+                    }
+                    if (words && !count) {
+                        const p = await choose(
+                            nameIn(words).found,
+                            `I’m not sure who “${words}” is.`,
+                        );
+                        if (!p) {
+                            await say('Okay.');
+                            return;
+                        }
+                        enter(p);
+                    }
+                    const p =
+                        viewing() && (current.unread || words)
+                            ? current
+                            : order().find((o) => o.unread);
+                    if (p?.unread) {
+                        if (p !== current || !viewing()) enter(p);
+                        await readNew(p);
+                        return;
+                    }
+                    if (!viewing()) {
+                        await say('No new messages. Say open and a name to hear an older chat.');
+                        return;
+                    }
+                    page = 3;
+                    await say('Nothing new. Here are the last messages.');
+                    await readOut(current.messages.slice(-3));
+                }
+                async function older() {
+                    if (!viewing()) {
+                        await say('Open a chat first. Say open and a name.');
+                        return;
+                    }
+                    const from = current.messages.length - (page || 3);
+                    if (from <= 0) {
+                        await say('That was the first message.');
+                        return;
+                    }
+                    page = (page || 3) + 3;
+                    await readOut(current.messages.slice(Math.max(0, from - 3), from));
+                }
+                async function reply([, body]) {
+                    // "answer Erlangga" names a person; it is not the message.
+                    const person = body && nameIn(body);
+                    if (person && person.found.length === 1 && !person.rest && !number(body)) {
+                        await composeTo(person.found[0]);
+                        return;
+                    }
+                    if (!viewing()) {
+                        await sendTo(['', '']);
+                        return;
+                    }
+                    await composeTo(current, body);
+                }
+                async function sendTo([, rest]) {
+                    const { found, rest: body } = rest ? nameIn(rest) : { found: [], rest: '' };
+                    const p = await choose(
+                        found,
+                        rest ? `I’m not sure who that is for.` : 'Who is it for?',
+                    );
+                    if (!p) {
+                        await say('Okay, no message.');
+                        return;
+                    }
+                    await composeTo(
+                        p,
+                        body
+                            .replace(/^with /i, '')
+                            .replace(/^(?:a |another )?(?:new )?(?:message|text)\b\s*/i, '')
+                            .replace(/^(that|saying|and say)\s+/i, ''),
+                    );
+                }
+                async function composeTo(p, body) {
+                    try {
+                        await compose(p, body);
+                    } finally {
+                        expect = '';
+                    }
+                }
+                async function compose(p, body = '') {
+                    enter(p);
+                    const keep = (t) => {
+                        p.draft = t;
+                        draw();
+                    };
+                    let text = tidy(body) || p.draft;
+                    if (!text) {
+                        const heard = await ask(`What do you want to say to ${p.name}?`);
+                        if (heard === null) {
+                            await say('I didn’t hear a message. Say “reply” to try again.');
+                            return;
+                        }
+                        if (/^(cancel|never ?mind)$/i.test(heard)) {
+                            await say('Okay, no message.');
+                            return;
+                        }
+                        text = tidy(heard);
+                    }
+                    let silent = 0,
+                        note = '';
+                    while (true) {
+                        keep(text);
+                        await say(`${note}To ${p.name}: “${text}” Send it?`);
+                        note = '';
+                        expect = 'Say “yes”, “no”, “change” or “add”.';
+                        const heard = await listen();
+                        expect = '';
+                        if (typeof heard !== 'string') {
+                            if (++silent < 2) {
+                                note = 'Say yes, no, change, or add. ';
+                                continue;
+                            }
+                            await say(
+                                `Not sent. I kept it as a draft to ${p.name}. Say “reply” to finish it.`,
+                            );
+                            return;
+                        }
+                        silent = 0;
+                        const said = heard.trim();
+                        if (isYes(said)) break;
+                        if (isNo(said) && !/\bchange\b/i.test(said)) {
+                            keep('');
+                            undo = async () => {
+                                undo = null;
+                                await composeTo(p, text);
+                            };
+                            await say('Not sent. Say “undo” if you want it back.');
+                            return;
+                        }
+                        if (/\bchange\b|^(again|redo|start over|edit)\b/i.test(said)) {
+                            const fresh = await ask('Say the new message.');
+                            if (fresh !== null) text = tidy(fresh);
+                            continue;
+                        }
+                        const more = said.match(/^add\b\s*(.*)$/i);
+                        if (more) {
+                            const extra = more[1] || (await ask('What do you want to add?'));
+                            if (extra) text = `${text.replace(/([^.?!])$/, '$1.')} ${tidy(extra)}`;
+                            continue;
+                        }
+                        note = 'Say yes, no, change, or add. ';
+                    }
+                    keep('');
+                    deliver(p, text);
+                    await say(`Sent to ${p.name}.`);
+                }
+                const tidy = (s) => {
+                    const t = (s ?? '').trim();
+                    return t && t[0].toUpperCase() + t.slice(1);
+                };
+                function deliver(p, text) {
+                    const m = { mine: true, text, at: new Date() };
+                    p.messages.push(m);
+                    undo = async function flip() {
+                        m.gone = !m.gone;
+                        draw();
+                        await say(
+                            m.gone
+                                ? `Taken back: “${m.text}” ${p.name} can’t see it. Say “undo” to put it back.`
+                                : 'The message is back.',
+                        );
+                    };
+                    draw();
+                    tone(660, 990);
+                    setTimeout(
+                        () => arrive(p, ANSWERS[answer++ % ANSWERS.length]),
+                        test.fast ? 1e8 : 9000,
+                    );
+                }
+                async function logOut() {
+                    const heard = await ask(`Log out of ${me}?`);
+                    if (heard === null || !isYes(heard)) {
+                        await say('Okay, you are still signed in.');
+                        return;
+                    }
+                    news.length = 0;
+                    $('sheet').hidden = true;
+                    $('join').hidden = false;
+                    await signIn('You are logged out. ');
+                }
+                async function signIn(note = '') {
+                    let question = `${note}What name do you want to use?`;
+                    while (true) {
+                        const heard = await ask(question);
+                        if (heard === null) {
+                            question = 'I’m still here. What name do you want to use?';
+                            await listen('Waiting');
+                            continue;
+                        }
+                        const name = heard
+                            .replace(/^(my name is|i am|i'm|it's|call me)\s+/i, '')
+                            .replace(/[^\w ]/g, '')
+                            .split(' ')
+                            .map((w) => w[0]?.toUpperCase() + w.slice(1))
+                            .join('')
+                            .replace(/undefined/g, '');
+                        $('name').value = name;
+                        if (name.length < 2 || name.length > 20) {
+                            question = 'A name needs 2 to 20 letters or numbers. Try another one.';
+                            continue;
+                        }
+                        const spelled = [...name].join(', ');
+                        const ok = await ask(
+                            `I heard ${name}. That is spelled ${spelled}. Is that right?`,
+                        );
+                        if (ok !== null && isYes(ok)) {
+                            await signedIn(name);
+                            return;
+                        }
+                        question = 'Okay. Say the name again, or spell it letter by letter.';
+                    }
+                }
+                async function signedIn(name) {
+                    me = name;
+                    $('join').hidden = true;
+                    $('app').dataset.view = 'list';
+                    current = null;
+                    draw();
+                    await say(`Hi ${me}. ${summary()} Say “read” to hear them, or “help”.`);
+                }
+
+                /* ---------- Incoming messages ---------- */
+                function arrive(p, text) {
+                    p.messages.push({ mine: false, text, at: new Date() });
+                    p.unread++;
+                    draw();
+                    if (!$('join').hidden) return;
+                    news.push(p);
+                    // Only interrupt a microphone that is merely waiting for "hey chat".
+                    if (on && ear?.quiet) ear.end(NEWS);
+                    else if (!on && $('cover').hidden) tellQuietly();
+                }
+                /** The user turned listening off: tell the news, but leave the microphone alone. */
+                async function tellQuietly() {
+                    stopAll();
+                    try {
+                        await tellNews();
+                        show('off', 'Voice is off', 'Press any key or hold the screen to talk.');
+                    } catch (e) {
+                        if (!(e instanceof Cancelled)) throw e;
+                    }
+                }
+                async function tellNews() {
+                    const from = [...new Set(news.splice(0))].filter((p) => p.unread);
+                    for (const p of from) {
+                        if (p === current && viewing()) {
+                            tone(880);
+                            await readNew(p);
+                        } else {
+                            tone(880);
+                            await say(
+                                `New message from ${p.name}. Say “read ${p.name}” to hear it.`,
+                            );
+                        }
+                    }
+                }
+
+                /* ---------- Touch, keys and buttons ---------- */
+                function begin() {
+                    $('cover').hidden = true;
+                    enter(current);
+                    converse(() =>
+                        say(`Hi ${me}. ${summary()} Say “read” to hear them, or “help”.`),
+                    );
+                }
+                $('cover').onclick = begin;
+                addEventListener('click', (e) => {
+                    const b = e.target.closest('[data-say]');
+                    if (b) press(b.dataset.say);
+                });
+                const talk = () => {
+                    micProblem = Recognition ? '' : 'missing';
+                    test.told = false;
+                    converse(null);
+                };
+                $('mic').onclick = talk;
+                $('text').oninput = () => {
+                    current.draft = $('text').value;
+                    drawGo();
+                };
+                $('compose').onsubmit = (e) => {
+                    e.preventDefault();
+                    const text = $('text').value.trim(),
+                        p = current;
+                    if (!text) {
+                        press('reply');
+                        return;
+                    }
+                    p.draft = '';
+                    $('text').value = '';
+                    converse(async () => {
+                        deliver(p, text);
+                        await say(`Sent to ${p.name}.`);
+                    });
+                };
+                $('join').onsubmit = (e) => {
+                    e.preventDefault();
+                    const name = $('name').value.trim();
+                    if (/^\w{2,20}$/.test(name)) converse(() => signedIn(name));
+                    else
+                        converse(() =>
+                            signIn(
+                                'That name can’t be used. Use 2 to 20 letters, numbers or underscores. ',
+                            ),
+                        );
+                };
+                $('find').oninput = draw;
+                addEventListener('keydown', (e) => {
+                    if (
+                        ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key) ||
+                        e.target.closest?.('.lab')
+                    )
+                        return;
+                    if (!$('cover').hidden) {
+                        e.preventDefault();
+                        begin();
+                        return;
+                    }
+                    if (e.code === 'KeyV' && e.altKey && !e.ctrlKey && !e.metaKey) {
+                        e.preventDefault();
+                        talk();
+                        return;
+                    }
+                    if (e.key === 'Escape') {
+                        if (on) converse(() => say('Okay.', { remember: false }));
+                        return;
+                    }
+                    const typing = e.target.matches?.('input');
+                    const list = e.target.closest?.('#list, #log');
+                    if (list && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+                        e.preventDefault();
+                        const all = [...list.querySelectorAll('button')],
+                            at = all.indexOf(e.target);
+                        all[
+                            {
+                                ArrowDown: Math.min(all.length - 1, at + 1),
+                                ArrowUp: Math.max(0, at - 1),
+                                Home: 0,
+                                End: all.length - 1,
+                            }[e.key]
+                        ].focus();
+                    } else if (
+                        (!on || micProblem) &&
+                        !typing &&
+                        !e.ctrlKey &&
+                        !e.metaKey &&
+                        !e.altKey &&
+                        !e.target.matches?.('button')
+                    )
+                        talk();
+                });
+                // Hold anywhere for a second, for people who can't find the button.
+                let hold = 0,
+                    at = null;
+                addEventListener('pointerdown', (e) => {
+                    if (
+                        e.pointerType === 'touch' &&
+                        $('cover').hidden &&
+                        !e.target.closest('input, .lab')
+                    ) {
+                        at = [e.clientX, e.clientY];
+                        hold = setTimeout(talk, 1000);
+                    }
+                });
+                addEventListener('pointermove', (e) => {
+                    if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 12)
+                        clearTimeout(hold);
+                });
+                for (const type of ['pointerup', 'pointercancel'])
+                    addEventListener(type, () => clearTimeout(hold));
+
+                $('fake').onsubmit = (e) => {
+                    e.preventDefault();
+                    const text = $('fakeText').value.trim();
+                    if (!text) return;
+                    $('fakeText').value = '';
+                    test.hear(text);
+                };
+                /** Acts as if this phrase came from the microphone. */
+                test.hear = (text) => {
+                    if (!$('cover').hidden) {
+                        $('cover').hidden = true;
+                        converse(() => obey(text));
+                    } else if (ear) ear.end(text);
+                    else press(text);
+                };
+                test.state = () => ({
+                    me,
+                    on,
+                    awake,
+                    open: viewing() ? current.name : null,
+                    listening: Boolean(ear),
+                    prefs: { ...prefs },
+                    people,
+                });
+                test.silence = () => ear?.end(null);
+                test.arrive = (name, text) =>
+                    arrive(
+                        people.find((p) => p.name === name),
+                        text,
+                    );
+                $('palette').onchange = () =>
+                    (document.documentElement.dataset.palette = $('palette').value);
+                $('incoming').onclick = () => arrive(people[3], 'Are you coming on Friday?');
+
+                applyPrefs();
+                draw();
+            }
+        </script>
+    </body>
+</html>

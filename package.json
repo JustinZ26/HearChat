@@ -16,6 +16,7 @@
         "build:demo": "node scripts/build-demo.js",
         "demo": "node scripts/build-demo.js && node --env-file-if-exists=.env scripts/serve-demo.js",
         "test": "node --test \"tests/**/*.test.js\"",
+        "test:db": "node scripts/test-db.js",
         "lint": "eslint .",
         "format": "prettier --write .",
         "format:check": "prettier --check .",

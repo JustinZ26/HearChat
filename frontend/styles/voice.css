@@ -1,0 +1,126 @@
+/* The voice panel, and the cover that starts it */
+.voice {
+    grid-area: 2 / 1;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 6rem;
+    padding: 0.7rem 1rem;
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    background: var(--side);
+}
+.voice .round {
+    width: 4rem;
+    height: 4rem;
+    background: var(--brand);
+    color: #fff;
+}
+.voice[data-state='listening'] {
+    --focus: #fff;
+    background: var(--brand);
+    color: #fff;
+}
+.voice[data-state='listening'] .round {
+    background: #fff;
+    color: var(--brand);
+}
+.voice .round svg {
+    width: 2rem;
+    height: 2rem;
+}
+.voice div {
+    flex: 1;
+}
+.voice b {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+}
+.voice p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+.wave {
+    display: none;
+    align-items: center;
+    gap: 3px;
+    height: 1rem;
+}
+.wave i {
+    width: 3px;
+    height: 30%;
+    background: currentColor;
+    border-radius: 2px;
+}
+.voice:is([data-state='listening'], [data-state='speaking']) .wave {
+    display: flex;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .wave i {
+        animation: w 0.9s ease-in-out infinite alternate;
+    }
+    .wave i:nth-child(2) {
+        animation-delay: -0.5s;
+    }
+    .wave i:nth-child(3) {
+        animation-delay: -0.2s;
+    }
+    .wave i:nth-child(4) {
+        animation-delay: -0.7s;
+    }
+}
+@keyframes w {
+    to {
+        height: 100%;
+    }
+}
+
+.cover {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    border: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--brand);
+    color: #fff;
+    text-align: center;
+    --focus: #fff;
+}
+.cover:focus-visible {
+    outline-offset: -8px;
+}
+.cover svg {
+    width: 5.5rem;
+    height: 5.5rem;
+    padding: 1.3rem;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--brand);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.cover strong {
+    font-size: 1.8rem;
+    line-height: 1.15;
+}
+.cover span {
+    font-size: 1.1rem;
+    max-width: 26rem;
+}
+.live {
+    position: fixed;
+    top: 0;
+}
